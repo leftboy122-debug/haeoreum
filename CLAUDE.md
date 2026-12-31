@@ -5,7 +5,7 @@
 - 사용자는 한국어로 이야기한다. 답과 게임 글, 커밋 글은 한국어로 쓴다.
 - 빌드 단계가 없다. `main`에 바로 올린다. PR은 사용자가 달라고 할 때만 만든다.
 - 옛 저장이 계속 열려야 한다. 저장 칸을 새로 만들면 값이 없을 때도 돌아가게 한다 (`ui.js`의 `valid`, `newSave`).
-- 모든 파일이 한 전역 공간을 쓴다. 새 이름이 겹치지 않는지 확인한다. 순서: data, art, atlas, sprites, world, fx, gods, game, scene, edit, ui.
+- 모든 파일이 한 전역 공간을 쓴다. 새 이름이 겹치지 않는지 확인한다. 순서: data, art, atlas, sprites, world, fx, gods, game, bgm, scene, edit, ui.
 
 ## 고친 뒤 검사
 ```bash
@@ -27,9 +27,14 @@ python3 tools/pack.py merge
 
 ## 이야기 장면
 - `scene.js`의 `SCENES`에 대본이 있다. `open`은 오프닝, `begin`은 새 캐릭터, `c0`~`c14`는 각 장, `rise`는 승급, `n0`~`n6`은 나라 도착이다. 컷의 뜻은 `playScene` 위의 설명을 본다.
-- 음성은 기기의 한국어 목소리로 읽는다. 녹음을 넣으려면 `voice/장면_컷번호.mp3`를 두고 `VO`에 이름을 적는다 (예: `VO.open_0=1`).
+- `n0`~`n6`은 나라에 처음 갔을 때 나오는 역사와 지금 형편이다 (`HIST`). 역사 이야기는 널리 전하는 건국 이야기만 쓰고, "그러나 지금"부터가 이 게임의 이야기다. 대사를 고치면 녹음도 다시 만들어야 한다.
+- 음성은 `voice/장면_컷번호.mp3` 녹음을 튼다. 있는 녹음은 `voice/list.js`에 적는다. 여자 성주는 끝에 `f`가 붙는다. 녹음이 없으면 기기의 한국어 목소리로 읽는다. 새 녹음의 해설 목소리는 `voice/open_6.mp3`를 견본으로 준다.
 - 모든 컷을 한 장으로 보기: `node tools/test/scene.js` (가로 화면은 `node tools/test/scene.js all w`), 결과는 `tools/test/out/scene.jpg`.
 - 큰 인물 그림은 `python3 tools/pack.py cast`로 묶는다.
+
+## 음악
+- `bgm.js`가 코드로 작곡하고 연주한다. 곡 이름의 첫 글자가 곳이다: `t` 성, `f` 들, `d` 던전, `b` 보스, `s` 바다, `r` 시련, `c` 이야기 장면. 뒤의 번호가 씨앗이라 같은 곳은 늘 같은 곡이다.
+- 나라의 음계, 장단, 악기는 `NB`에 있다. `node tools/test/bgm.js t0,d3`은 곡의 크기를 재고 `tools/test/out/bgm_*.wav`로 남긴다.
 
 ## 아직 못 한 것
 - 실제 아이폰에서 속도와 메모리를 확인하지 못했다.
