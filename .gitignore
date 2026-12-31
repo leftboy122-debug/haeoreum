@@ -1,0 +1,5 @@
+__pycache__/
+*.pyc
+tools/test/out/
+chk.png
+node_modules/

@@ -2,9 +2,9 @@
 import json,os,sys,numpy as np
 from PIL import Image
 from cut import load,cells
-OUT='/home/user/haeoreum/img';os.makedirs(OUT,exist_ok=True);AT={}
+ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)));os.chdir(ROOT+'/art-src');OUT=ROOT+'/img';os.makedirs(OUT,exist_ok=True);AT={}
 def find(n):
-    for e in('png','jpg'):
+    for e in('png','webp','jpg'):
         if os.path.exists(n+'.'+e):return n+'.'+e
 def grid(n,c,r):
     p=find(n)
@@ -250,6 +250,6 @@ if PART=='tex':
 if PART=='merge':
     import glob
     for f in sorted(glob.glob('part_*.json')):AT.update(json.load(open(f)))
-    j=json.dumps(AT,separators=(',',':'));open('/home/user/haeoreum/atlas.js','w').write('// tools/pack.py가 만든 자리표: 이름 → [묶음, x, y, 너비, 높이, 기준x, 기준y, 한 단위의 픽셀]\nconst ART='+j.replace('],"','],\n"')+';\n')
+    j=json.dumps(AT,separators=(',',':'));open(ROOT+'/atlas.js','w').write('// tools/pack.py가 만든 자리표: 이름 → [묶음, x, y, 너비, 높이, 기준x, 기준y, 한 단위의 픽셀]\nconst ART='+j.replace('],"','],\n"')+';\n')
     print('합계',sum(os.path.getsize(f'{OUT}/{f}') for f in os.listdir(OUT))//1024,'KB',len(AT))
 else:json.dump(AT,open(f'part_{PART}.json','w'))
