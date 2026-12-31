@@ -29,8 +29,9 @@ def cells(a,cols,rows):
         best=min(out,key=lambda k:min(abs(cx-np.clip(cx,sl[j-1][1].start,sl[j-1][1].stop))+abs(cy-np.clip(cy,sl[j-1][0].start,sl[j-1][0].stop)) for j in out[k]))
         out[best].append(i)
     for k,ids in out.items():
-        m=np.isin(lab,ids);ys,xs=np.where(m&al);b=a.copy();b[...,3]*=m
-        res[k]=(b[ys.min():ys.max()+1,xs.min():xs.max()+1],(xs.min(),ys.min(),xs.max()+1,ys.max()+1))
+        y0=min(sl[i-1][0].start for i in ids);y1=max(sl[i-1][0].stop for i in ids);x0=min(sl[i-1][1].start for i in ids);x1=max(sl[i-1][1].stop for i in ids)
+        m=np.isin(lab[y0:y1,x0:x1],ids);ys,xs=np.where(m&al[y0:y1,x0:x1]);b=a[y0:y1,x0:x1].copy();b[...,3]*=m
+        res[k]=(b[ys.min():ys.max()+1,xs.min():xs.max()+1],(x0+xs.min(),y0+ys.min(),x0+xs.max()+1,y0+ys.max()+1))
     return res
 if __name__=='__main__':
     p,c,r=sys.argv[1],int(sys.argv[2]),int(sys.argv[3]);res=cells(load(p),c,r);print(p,len(res),'/',c*r,[k for k in [(j,i) for j in range(r) for i in range(c)] if k not in res],[ (k,v[0].shape[:2]) for k,v in sorted(res.items())][:12])

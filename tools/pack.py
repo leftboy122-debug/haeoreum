@@ -38,96 +38,130 @@ def torso(a):                                             # 몸 가운데: 위�
 def feet(a):                                              # 발 가운데
     al=a[...,3]>90;h=al.shape[0];v=np.where(al[int(h*.9):])[1];return float((v.min()+v.max())/2) if len(v) else a.shape[1]/2
 PH=3.5
+PART=sys.argv[1]
+HK={5:.97}
 for j in range(6):
     for g in 'mf':
-        w=grid(f'w{j}{g}',4,3);at=grid(f'a{j}{g}',4,3)
+        if PART!='hero' and PART!=f'hero{j}':continue
+        w=grid(f'n{j}{g}',4,3);at=grid(f'a{j}{g}',4,3);old=grid(f'w{j}{g}',4,3)
         if not w:continue
-        hs=[w[(1,c)][0].shape[0] for c in range(4)]
-        if j==5:hs=[h*.965 for h in hs]
-        k=PH*58/np.median(hs);it=[]
+        def sc(S,q):return PH*58/(np.median([S[(1,c)][0].shape[0] for c in range(4)])*q)
+        it=[]
         for tag,S in(('w',w),('a',at)):
             for r in range(3):
                 for c in range(4):
                     if (r,c) not in S:continue
-                    a=S[(r,c)][0];im=small(img(a),k);cx=torso(a) if tag=='w' else (torso(a)*.35+feet(a)*.65)
+                    k=sc(w,HK.get(j,1)) if tag=='w' else sc(old,.965 if j==5 else 1);a=S[(r,c)][0];im=small(img(a),k);cx=torso(a) if tag=='w' else (torso(a)*.35+feet(a)*.65)
                     it.append((f"h{j}{g}{'dsu'[r]}{tag}{c}",im,cx*k,im.height,PH))
         sheet(f'h{j}{g}',it,1400,88)
-# 마을 사람
-it=[];N=0;SM={2*2+0:.72,3*0+99:1}
-VS={'npc0':[1,.96,.97,.92],'npc1':[1,1.05,.96,.97],'npc2':[.98,.98,1,.97],'npc3':[.7,.66,1.02,.9],'npc4':[1.06,1,.96,.96],'npc5':[1.06,1,.98,.95]}
-for n in range(6):
-    S=grid(f'npc{n}',6,2)
-    for i in range(4):
-        r,c=i//2,(i%2)*3;H=S[(r,c)][0].shape[0];k=PH*57*VS[f'npc{n}'][i]/H
-        for d in range(3):
-            a=S[(r,c+d)][0];im=small(img(a),k);it.append((f"v{N}{'dsu'[d]}",im,feet(a)*k,im.height,PH))
-        N+=1
-sheet('folk',it)
-KD='lord smith cloth herb inn ride master rise gem tavern shrine store school fortune sail home'.split();it=[]
-for v in range(2):
-    S=grid(f'shop{v}',8,2);H=np.median([x[0].shape[0] for x in S.values()])
-    for (r,c),(a,_) in S.items():
-        k=4.2*57/H;im=small(img(a),k);it.append((f's{KD[r*8+c]}{v}',im,feet(a)*k,im.height,4.2))
-sheet('shop',it)
-# 몬스터: 번호 차례. 뒤집을 것은 오른쪽을 보게
-FL={(3,0,2)};it=[];big=[];i=0
-def mob(key,a,size,ppu,dst,flip=False):
-    if flip:a=a[:,::-1]
-    m=max(a.shape[0],a.shape[1]);k=ppu*size/m;im=small(img(a),k);dst.append((key,im,im.width/2,im.height,ppu))
-Z=[.6,.7,.7,1,.8,.7,.75,.65,1,.8,.9,.95,1,.9,.95,1.1,.95,.6,1,.6,1.05,1.3,1.1,1,.9,1.2,1.35,1,.8,1.25,1,1.2,1.1,1,1.1,.95,1.15,1,1.35,1.4,1.2,1.25,1.5,1.25,1.3,1.15,1.35,1.6,1.45,1.3,1.45,1.4,1.4,1.35,1.35,1.4,1.5,1.4,1.5]
-for n in range(6):
-    S=grid(f'mob{n}',3,3)
-    for r in range(3):
-        for c in range(3):
-            z=Z[i];mob(f'm{i}',S[(r,c)][0],max(40,z*62),5 if i>=45 else 3.6,big if i>=45 else it,(n,r,c) in FL);i+=1
-S=grid('mob6',4,4)
-for n,k in enumerate([54,55,56,57]):mob(f'm{k}',S[(0,n)][0],Z[k]*62,5,big)
-mob('m58',S[(1,0)][0],Z[58]*62,5,big)
-for n,(k,z) in enumerate([('pet0',36),('pet1',30),('pet2',38)]):mob(k,S[(1,n+1)][0],z,4.5,it)
-for n,(k,z) in enumerate([('pet3',38),('pet4',40),('ahen',19),('ahen2',22)]):mob(k,S[(2,n)][0],z,4.5,it)
-for n,(k,z) in enumerate([('adog',33),('adog2',33),('ahorse',62),('aox',60)]):mob(k,S[(3,n)][0],z,4.5 if z<40 else 3.6,it)
-sheet('mobs',it);sheet('boss',big)
-# 사신수: 어두운 바탕을 걷어 낸다
-def god(n,w):
-    a=np.asarray(Image.open(find(n)).convert('RGB')).astype(float);bg=np.median(np.concatenate([a[:8].reshape(-1,3),a[-8:].reshape(-1,3)]),0);d=np.sqrt(((a-bg)**2).sum(-1));al=np.clip((d-9)/46,0,1)
-    from scipy import ndimage as nd
-    solid=nd.binary_fill_holes(nd.binary_closing(al>.55,iterations=5));solid=nd.binary_erosion(solid,iterations=3);al=np.maximum(al,nd.gaussian_filter(solid.astype(float),2.5));H,W=al.shape;yy,xx=np.mgrid[0:H,0:W];e=np.minimum(np.minimum(xx,W-xx)/(W*.04),np.minimum(yy,H-yy)/(H*.04));al*=np.clip(e,0,1)
-    im=img(np.dstack([a,al*255]));k=w/im.width;im=small(im,k) if k<1 else im;im.save(f'{OUT}/{n}.webp',quality=86,method=6);AT['g'+n]=[n,0,0,im.width,im.height,im.width/2,im.height/2,3];print(n,im.size,os.path.getsize(f'{OUT}/{n}.webp')//1024,'KB')
-god('dragon',1300);god('tiger',1024);god('bird',1024);god('turtle',1024)
-# 건물과 소품. 지붕의 가운데를 중심으로 삼는다
-def put(dst,key,a,uw=None,uh=None,ppu=3.6,axis='box'):
-    k=ppu*(uw/a.shape[1] if uw else uh/a.shape[0]);im=small(img(a),k);cx=im.width/2
-    if axis=='roof':
-        al=a[:int(a.shape[0]*.42),:,3]>120;v=np.where(al.sum(0)>al.shape[0]*.18)[0];cx=(v.min()+v.max())/2*k if len(v) else cx
-    dst.append((key,im,cx,im.height,ppu))
-if find('bld2'):
-    it=[];S=grid('bld1',3,3)
-    for n,k in enumerate('smith cloth herb inn ride master gem tavern shrine'.split()):put(it,'b'+k,S[divmod(n,3)][0],uw=122,axis='roof')
-    S=grid('bld2',3,3)
-    for n,k in enumerate('store school fortune rise plain thatch0 thatch1 stoneh hut'.split()):put(it,'b'+k,S[divmod(n,3)][0],uw=116 if n<5 else 106,axis='roof')
-    S=grid('bld3',3,3)
-    for n,(k,w) in enumerate([('stilt',108),('two',108),('steep',108),('pal',206),('pal1',196),('pal6',176),('gate',162),('gate5',162),('gate6',158)]):put(it,'b'+k,S[divmod(n,3)][0],uw=w,ppu=3.6 if w<120 else 3.2,axis='roof')
-    sheet('build',it)
-    it=[];S=grid('tree',4,4)
-    for n,(k,h) in enumerate([('pine0',88),('pine1',96),('leaf0',78),('leaf1',72),('plum0',74),('plum1',78),('maple0',76),('maple1',76),('snowy0',92),('snowy1',86),('bamboo0',66),('bamboo1',82),('dead0',70),('dead1',66),('god',142),('willow',94)]):put(it,'t'+k,S[divmod(n,4)][0],uh=h,ppu=3.3)
-    S=grid('prop1',4,4)
-    for n,(k,w) in enumerate([('rock0',34),('rock1',36),('pots',42),('lamp',24),('well',46),('pagoda',40),('stall0',68),('stall1',68),('stall2',68),('totem',30),('flag',30),('hay',40),('fence',52),('dam',54),('boat',78),('foe',78)]):put(it,'p'+k,S[divmod(n,4)][0],uw=w)
-    S=grid('prop2',4,4)
-    for n,(k,w) in enumerate([('cave',112),('sewer',108),('ruin',112),('tomb',122),('mound',68),('bigmound',152),('star',62),('pagodaBig',92),('beacon',76),('furnace',74),('tower',108),('redgate',90),('garden',124),('jeongja',112),('lotus',40),('wheel',66)]):put(it,'p'+k,S[divmod(n,4)][0],uw=w,ppu=3.2)
-    sheet('nature',it)
-    it=[];S=grid('prop3',5,5)
-    for n,(k,w) in enumerate([('forge',64),('anvil',38),('rack',56),('cloths',58),('drawers',58),('table',50),('shelf',56),('jars',58),('altar',72),('gems',64),('screen',104),('throne',58),('bed',60),('stove',62),('crates',60),('crystalball',50),('chest0',32),('chest1',34),('pillar0',26),('pillar1',24),('cry0',30),('cry1',30),('cry2',30),('down',42),('up',42)]):put(it,'i'+k,S[divmod(n,5)][0],uw=w,ppu=4)
-    sheet('indoor',it,1600)
-# 바닥: 이어 붙여도 티 나지 않게 가장자리를 겹쳐 섞는다
-def tile(a):
-    H,W=a.shape[:2];m=int(W*.16);b=a.copy()
-    w=np.linspace(0,1,m)[None,:,None];b=a[:,m//2:W-m//2].copy();b[:, :m]=a[:,m//2:m//2+m]*w+a[:,W-m//2-m:W-m//2]*(1-w);b=b[:,:-m]
-    w=np.linspace(0,1,m)[:,None,None];c=b[m//2:H-m//2].copy();c[:m]=b[m//2:m//2+m]*w+b[H-m//2-m:H-m//2]*(1-w);return c[:-m]
-for f,ns in(('tex1',['grass','dirt','cobble','water']),('tex2',['slab','rock','wood','wall'])):
-    a=np.asarray(Image.open(f+'.jpg').convert('RGB')).astype(float);h=a.shape[0]//2
-    for n,k in enumerate(ns):
-        y,x=divmod(n,2);t=a[y*h+7:y*h+h-7,x*h+7:x*h+h-7];t=tile(t);lo=np.asarray(Image.fromarray(t.astype('uint8')).resize((3,3),Image.BOX).resize((t.shape[1],t.shape[0]),Image.BICUBIC)).astype(float);t=t-lo+t.mean((0,1))
-        Image.fromarray(np.clip(t,0,255).astype('uint8')).resize((320,320),Image.LANCZOS).save(f'{OUT}/x{k}.webp',quality=84)
-t=Image.open('title.jpg').convert('RGB');t.thumbnail((1200,2100));t.save(f'{OUT}/title.webp',quality=84,method=6)
-json_=json.dumps(AT,separators=(',',':'));open('/home/user/haeoreum/atlas.js','w').write('// pack.py가 만든 자리표: 이름 → [묶음, x, y, 너비, 높이, 기준x, 기준y, 한 단위의 픽셀]\nconst ART='+json_.replace('],"','],\n"')+';\n')
-print('합계',sum(os.path.getsize(f'{OUT}/{f}') for f in os.listdir(OUT))//1024,'KB',len(AT))
+if PART=='folk':
+    # 마을 사람
+    it=[];N=0;SM={2*2+0:.72,3*0+99:1}
+    VS={'npc0':[1,.96,.97,.92],'npc1':[1,1.05,.96,.97],'npc2':[.98,.98,1,.97],'npc3':[.7,.66,1.02,.9],'npc4':[1.06,1,.96,.96],'npc5':[1.06,1,.98,.95]}
+    for n in range(6):
+        S=grid(f'npc{n}',6,2)
+        for i in range(4):
+            r,c=i//2,(i%2)*3;H=S[(r,c)][0].shape[0];k=PH*57*VS[f'npc{n}'][i]/H
+            for d in range(3):
+                a=S[(r,c+d)][0];im=small(img(a),k);it.append((f"v{N}{'dsu'[d]}",im,feet(a)*k,im.height,PH))
+            N+=1
+        W=grid(f'g{n}',6,4)
+        for i in range(4):
+            base=[S[(i//2,(i%2)*3+d)][0].shape[0]*PH*57*VS[f'npc{n}'][i]/S[(i//2,(i%2)*3)][0].shape[0] for d in range(3)]
+            for c in range(6):
+                if (i,c) not in W:continue
+                a=W[(i,c)][0];d=c//2;k=base[d]/np.median([W[(i,q)][0].shape[0] for q in(d*2,d*2+1) if (i,q) in W]);im=small(img(a),k);it.append((f"v{n*4+i}{'dsu'[d]}{c%2}",im,(torso(a) if d==1 else (torso(a)+feet(a))/2)*k,im.height,PH))
+    sheet('folk',it)
+    KD='lord smith cloth herb inn ride master rise gem tavern shrine store school fortune sail home'.split();it=[]
+    for v in range(2):
+        S=grid(f'shop{v}',8,2);H=np.median([x[0].shape[0] for x in S.values()])
+        for (r,c),(a,_) in S.items():
+            k=4.2*57/H;im=small(img(a),k);it.append((f's{KD[r*8+c]}{v}',im,feet(a)*k,im.height,4.2))
+    sheet('shop',it)
+if PART=='mobs':
+    # 몬스터: 번호 차례. 뒤집을 것은 오른쪽을 보게
+    FL={(3,0,2)};it=[];big=[];i=0
+    def mob(key,a,size,ppu,dst,flip=False):
+        if flip:a=a[:,::-1]
+        m=max(a.shape[0],a.shape[1]);k=ppu*size/m;im=small(img(a),k);dst.append((key,im,im.width/2,im.height,ppu))
+    Z=[.6,.7,.7,1,.8,.7,.75,.65,1,.8,.9,.95,1,.9,.95,1.1,.95,.6,1,.6,1.05,1.3,1.1,1,.9,1.2,1.35,1,.8,1.25,1,1.2,1.1,1,1.1,.95,1.15,1,1.35,1.4,1.2,1.25,1.5,1.25,1.3,1.15,1.35,1.6,1.45,1.3,1.45,1.4,1.4,1.35,1.35,1.4,1.5,1.4,1.5]
+    for n in range(6):
+        S=grid(f'mob{n}',3,3)
+        for r in range(3):
+            for c in range(3):
+                z=Z[i];mob(f'm{i}',S[(r,c)][0],max(40,z*62),5 if i>=45 else 3.6,big if i>=45 else it,(n,r,c) in FL);i+=1
+    S=grid('mob6',4,4)
+    for n,k in enumerate([54,55,56,57]):mob(f'm{k}',S[(0,n)][0],Z[k]*62,5,big)
+    mob('m58',S[(1,0)][0],Z[58]*62,5,big)
+    for n,(k,z) in enumerate([('pet0',36),('pet1',30),('pet2',38)]):mob(k,S[(1,n+1)][0],z,4.5,it)
+    for n,(k,z) in enumerate([('pet3',38),('pet4',40),('ahen',19),('ahen2',22)]):mob(k,S[(2,n)][0],z,4.5,it)
+    for n,(k,z) in enumerate([('adog',33),('adog2',33),('ahorse',62),('aox',60)]):mob(k,S[(3,n)][0],z,4.5 if z<40 else 3.6,it)
+    sheet('mobs',it);sheet('boss',big)
+if PART=='gods':
+    # 사신수: 어두운 바탕을 걷어 낸다
+    def god(n,w):
+        a=np.asarray(Image.open(find(n)).convert('RGB')).astype(float);bg=np.median(np.concatenate([a[:8].reshape(-1,3),a[-8:].reshape(-1,3)]),0);d=np.sqrt(((a-bg)**2).sum(-1));al=np.clip((d-9)/46,0,1)
+        from scipy import ndimage as nd
+        solid=nd.binary_fill_holes(nd.binary_closing(al>.55,iterations=5));solid=nd.binary_erosion(solid,iterations=3);al=np.maximum(al,nd.gaussian_filter(solid.astype(float),2.5));H,W=al.shape;yy,xx=np.mgrid[0:H,0:W];e=np.minimum(np.minimum(xx,W-xx)/(W*.04),np.minimum(yy,H-yy)/(H*.04));al*=np.clip(e,0,1)
+        im=img(np.dstack([a,al*255]));k=w/im.width;im=small(im,k) if k<1 else im;im.save(f'{OUT}/{n}.webp',quality=86,method=6);AT['g'+n]=[n,0,0,im.width,im.height,im.width/2,im.height/2,3];print(n,im.size,os.path.getsize(f'{OUT}/{n}.webp')//1024,'KB')
+    god('dragon',1300);god('tiger',1024);god('bird',1024);god('turtle',1024)
+if PART=='scene':
+    # 건물과 소품. 지붕의 가운데를 중심으로 삼는다
+    def put(dst,key,a,uw=None,uh=None,ppu=3.6,axis='box'):
+        k=ppu*(uw/a.shape[1] if uw else uh/a.shape[0]);im=small(img(a),k);cx=im.width/2
+        if axis=='roof':
+            al=a[:int(a.shape[0]*.42),:,3]>120;v=np.where(al.sum(0)>al.shape[0]*.18)[0];cx=(v.min()+v.max())/2*k if len(v) else cx
+        dst.append((key,im,cx,im.height,ppu))
+    if find('bld2'):
+        it=[];S=grid('bld1',3,3)
+        for n,k in enumerate('smith cloth herb inn ride master gem tavern shrine'.split()):put(it,'b'+k,S[divmod(n,3)][0],uw=122,axis='roof')
+        S=grid('bld2',3,3)
+        for n,k in enumerate('store school fortune rise plain thatch0 thatch1 stoneh hut'.split()):put(it,'b'+k,S[divmod(n,3)][0],uw=116 if n<5 else 106,axis='roof')
+        S=grid('bld3',3,3)
+        for n,(k,w) in enumerate([('stilt',108),('two',108),('steep',108),('pal',206),('pal1',196),('pal6',176),('gate',162),('gate5',162),('gate6',158)]):put(it,'b'+k,S[divmod(n,3)][0],uw=w,ppu=3.6 if w<120 else 3.2,axis='roof')
+        sheet('build',it)
+        it=[];S=grid('tree',4,4)
+        for n,(k,h) in enumerate([('pine0',88),('pine1',96),('leaf0',78),('leaf1',72),('plum0',74),('plum1',78),('maple0',76),('maple1',76),('snowy0',92),('snowy1',86),('bamboo0',66),('bamboo1',82),('dead0',70),('dead1',66),('god',142),('willow',94)]):put(it,'t'+k,S[divmod(n,4)][0],uh=h,ppu=3.3)
+        S=grid('prop1',4,4)
+        for n,(k,w) in enumerate([('rock0',34),('rock1',36),('pots',42),('lamp',24),('well',46),('pagoda',40),('stall0',68),('stall1',68),('stall2',68),('totem',30),('flag',30),('hay',40),('fence',52),('dam',54),('boat',78),('foe',78)]):put(it,'p'+k,S[divmod(n,4)][0],uw=w)
+        S=grid('prop2',4,4)
+        for n,(k,w) in enumerate([('cave',112),('sewer',108),('ruin',112),('tomb',122),('mound',68),('bigmound',152),('star',62),('pagodaBig',92),('beacon',76),('furnace',74),('tower',108),('redgate',90),('garden',124),('jeongja',112),('lotus',40),('wheel',66)]):put(it,'p'+k,S[divmod(n,4)][0],uw=w,ppu=3.2)
+        sheet('nature',it)
+        it=[];S=grid('prop3',5,5)
+        for n,(k,w) in enumerate([('forge',64),('anvil',38),('rack',56),('cloths',58),('drawers',58),('table',50),('shelf',56),('jars',58),('altar',72),('gems',64),('screen',104),('throne',58),('bed',60),('stove',62),('crates',60),('crystalball',50),('chest0',32),('chest1',34),('pillar0',26),('pillar1',24),('cry0',30),('cry1',30),('cry2',30),('down',42),('up',42)]):put(it,'i'+k,S[divmod(n,5)][0],uw=w,ppu=4)
+        sheet('indoor',it,1600)
+    if find('more'):
+        it=[];S=grid('more',3,3)
+        for n,(k,w) in enumerate([('bridgeh',150),('bridgev',60),('dock',72),('gar0',62),('gar1',62),('gar2',62),('rice',26),('boatd',62),('mist',46)]):put(it,'p'+k,S[divmod(n,3)][0],uw=w,ppu=3.4)
+        sheet('more',it,1100)
+if PART=='icons':
+    if find('gear'):
+        it=[]
+        def ic(k,a):
+            z=104/max(a.shape[:2]);im=small(img(a),z);it.append((k,im,im.width/2,im.height,4))
+        A=load(find('gear'));gh,gw=A.shape[0]/7,A.shape[1]/6;S={}
+        for q in range(42):
+            r_,c_=divmod(q,6);t=A[int(r_*gh):int(r_*gh+gh),int(c_*gw):int(c_*gw+gw)];ys,xs=np.where(t[...,3]>24);S[(r_,c_)]=(t[ys.min():ys.max()+1,xs.min():xs.max()+1],0)
+        for (r,c),(a,_) in S.items():ic(f'tw{c}_{r}' if r<5 else ('tp0' if r==5 else 'tp1') if c==5 else ('tc' if r==5 else 'tr')+str(c),a)
+        for j in range(6):
+            S=grid(f'sk{j}',5,4)
+            for (r,c),(a,_) in S.items():ic(f'k{j}_{r*5+c}',a)
+        sheet('icons',it,1300)
+if PART=='tex':
+    # 바닥: 이어 붙여도 티 나지 않게 가장자리를 겹쳐 섞는다
+    def tile(a):
+        H,W=a.shape[:2];m=int(W*.16);b=a.copy()
+        w=np.linspace(0,1,m)[None,:,None];b=a[:,m//2:W-m//2].copy();b[:, :m]=a[:,m//2:m//2+m]*w+a[:,W-m//2-m:W-m//2]*(1-w);b=b[:,:-m]
+        w=np.linspace(0,1,m)[:,None,None];c=b[m//2:H-m//2].copy();c[:m]=b[m//2:m//2+m]*w+b[H-m//2-m:H-m//2]*(1-w);return c[:-m]
+    for f,ns in(('tex1',['grass','dirt','cobble','water']),('tex2',['slab','rock','wood','wall'])):
+        a=np.asarray(Image.open(f+'.jpg').convert('RGB')).astype(float);h=a.shape[0]//2
+        for n,k in enumerate(ns):
+            y,x=divmod(n,2);t=a[y*h+7:y*h+h-7,x*h+7:x*h+h-7];t=tile(t);lo=np.asarray(Image.fromarray(t.astype('uint8')).resize((3,3),Image.BOX).resize((t.shape[1],t.shape[0]),Image.BICUBIC)).astype(float);t=t-lo+t.mean((0,1))
+            Image.fromarray(np.clip(t,0,255).astype('uint8')).resize((320,320),Image.LANCZOS).save(f'{OUT}/x{k}.webp',quality=84)
+    t=Image.open('title.jpg').convert('RGB');t.thumbnail((1200,2100));t.save(f'{OUT}/title.webp',quality=84,method=6)
+if PART=='merge':
+    import glob
+    for f in sorted(glob.glob('part_*.json')):AT.update(json.load(open(f)))
+    j=json.dumps(AT,separators=(',',':'));open('/home/user/haeoreum/atlas.js','w').write('// tools/pack.py가 만든 자리표: 이름 → [묶음, x, y, 너비, 높이, 기준x, 기준y, 한 단위의 픽셀]\nconst ART='+j.replace('],"','],\n"')+';\n')
+    print('합계',sum(os.path.getsize(f'{OUT}/{f}') for f in os.listdir(OUT))//1024,'KB',len(AT))
+else:json.dump(AT,open(f'part_{PART}.json','w'))
