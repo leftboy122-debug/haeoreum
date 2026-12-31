@@ -4,7 +4,7 @@ let VW,VH,SC,DPR,S=null,M=null,P1=null,mobs=[],shots=[],fx=[],txt=[],drops=[],la
 let RK=2;const blitP=(im,x,y,i=0)=>{if(im.ax==null)return blit(im,x-36,y-66);const b=1+Math.sin(now*2.2+(i*1.7||0))*.009;cx.save();cx.translate(x,y);cx.scale(2-b,b);blit(im,-im.ax,-im.ay);cx.restore()};
 const blit=(im,x,y,w=im.uw,h=im.uh)=>cx.drawImage(im,x,y,w,h);
 function size(){DPR=Math.min(3,devicePixelRatio||1);const w=innerWidth,h=innerHeight;SC=Math.min(w,h)<500?1.5:1.85;VW=w/SC;VH=h/SC;const q=Math.min(2,DPR);RK=SC*q;cv.width=Math.round(w*q);cv.height=Math.round(h*q);const d=Math.min(2,DPR);ov.width=w*d;ov.height=h*d;ov.d=d}
-addEventListener('resize',()=>{size();if(!S&&window.poster)poster()});size();
+addEventListener('resize',()=>{size();if(!S&&typeof poster==='function')poster()});size();
 
 /* ----- 능력치 ----- */
 const eff=()=>S.lv+S.tier*12,job=()=>JOBS[S.job];
