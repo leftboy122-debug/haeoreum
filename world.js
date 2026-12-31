@@ -18,14 +18,17 @@ function makeTown(c){const C_=CASTLES[c],ni=C_.ni,r=rng(c*5501+3),W=48,H=50,m=ne
  obj(m,'gate'+ni,()=>gate(ni),cx*T,H*T-2,{sh:0});fillR(m,cx-3,H-5,6,5,6);blockR(m,cx-3,H-4,2,4);blockR(m,cx+1,H-4,2,4);m.exits.push({x:cx-1,y:H-2,w:2,h:2,to:{k:'field',c},label:'성문 밖'});m.spawn=[cx*T,(H-6)*T];
  // 궁
  obj(m,'pal'+ni,()=>house(ni,2,0),cx*T,11*T+10,{sh:0});blockR(m,cx-3,6,7,6);
- const folk=townFolk(c),slots=[];for(const y of[21,32,41])for(const x of[cx-7,cx+7,cx-15,cx+15])slots.push([x,y]);
+ const folk=townFolk(c),slots=[],V=[[7,15,[21,32,41],[21,32,41]],[7,15,[20,31,41],[22,34,43]],[8,16,[21,33,42],[21,31,42]],[7,14,[22,31,40],[19,33,42]]][c%4];for(let i=0;i<3;i++)for(const[a,ys]of[[V[0],V[2]],[V[1],V[3]]])for(const s of[-1,1])slots.push([cx+a*s,ys[i]]);
  if(C_.port){fillR(m,39,5,9,H-8,2);blockR(m,39,5,1,1,0);obj(m,'dock',()=>PROP.dock(),39*T+12,28*T,{flat:1});m.g.fill(1,24*W+36,24*W+41);fillR(m,38,25,3,3,1);obj(m,'boat0',()=>boat('s',0),44*T,28*T,{sh:0});for(let i=slots.length;i--;)if(slots[i][0]>36)slots.splice(i,1)}
  const shops=folk.filter(f=>f.k!=='lord'&&f.k!=='folk'&&f.k!=='sail');
  slots.forEach(([x,y],i)=>{const f=shops[i],v=r()*4|0;if(f){obj(m,'H'+ni+(v&1),()=>house(ni,1,v),x*T,y*T+8,{sh:0});f.x=x*T+(i%2?-30:30);f.y=(y+1)*T+10}else if(r()<.55)obj(m,'TH'+v,()=>thatch(v),x*T,y*T+4,{sh:0});else obj(m,'h'+ni+(v&1),()=>house(ni,0,v),x*T,y*T+8,{sh:0});blockR(m,x-2,y-2,4,2)});
  const L=folk[0];L.x=cx*T+34;L.y=13*T+8;const sail=folk.find(f=>f.k==='sail');if(sail){sail.x=37*T;sail.y=26*T}
  const fp=[[cx-5,28],[cx+5,29],[cx-11,27],[cx+11,23],[cx+4,37]];folk.filter(f=>f.k==='folk').forEach((f,i)=>{f.x=fp[i][0]*T+12;f.y=fp[i][1]*T+12});m.npcs=folk;
  const pr=(k,x,y,v)=>{m.b[y*W+x]=1;obj(m,k+(v||0),()=>PROP[k](v||0),x*T+12,y*T+20,{sh:12})};
- pr('well',cx-5,24);pr('pagoda',cx+9,16);pr('stall',cx-11,36,c%3);pr('stall',cx+11,35,(c+1)%3);blockR(m,cx-12,36,3,1);blockR(m,cx+10,35,3,1);for(const y of[18,30,38])for(const x of[cx-3,cx+2])pr('lamp',x,y);pr('totem',cx-4,H-7);pr('totem',cx+3,H-7);for(const[x,y]of[[cx-10,21],[cx+4,41],[cx-18,32]])pr('pots',x,y);
+ pr('well',cx-5,24);pr('pagoda',cx+9,16);pr('stall',cx-11,36,c%3);pr('stall',cx+11,35,(c+1)%3);blockR(m,cx-12,36,3,1);blockR(m,cx+10,35,3,1);for(const y of[18,30,38])for(const x of[cx-3,cx+2])pr('lamp',x,y);pr('totem',cx-4,H-7);pr('totem',cx+3,H-7);for(const[x,y]of[[cx-10,21],[cx+4,41],[cx-18,32]])pr('pots',x,y);pr('flag',cx-6,17,ni);pr('flag',cx+5,17,ni);
+ // 빈터에 텃밭과 낟가리
+ for(let i=0,n=0;i<220&&n<9;i++){const gd=n<5,w=gd?3:2,x=5+(r()*35|0),y=15+(r()*28|0);let ok=1;for(let j=-1;j<=3;j++)for(let k=-1;k<=w;k++){const q=(y+j)*W+x+k;if(m.g[q]!==1||m.b[q])ok=0}if(!ok||folk.some(f=>Math.abs(f.x/T-x-1)<3&&Math.abs(f.y/T-y-1)<3))continue;n++;if(gd){obj(m,'gar'+n%3,()=>PROP.garden(n%3),(x+1.5)*T,(y+2)*T,{flat:1});blockR(m,x,y,3,2,2)}else pr('hay',x,y+1)}
+ m.amb=[];for(let i=0;i<11;i++)for(let k=0;k<30;k++){const x=8+(r()*30|0),y=16+(r()*27|0);if(m.g[y*W+x]===2||m.b[y*W+x])continue;const t=i<4?'man':i<8?(i&1?'hen':'hen2'):i&1?'dog':'dog2';m.amb.push({amb:t,x:x*T+12,y:y*T+12,fl:1,w:0,vx:0,vy:0,nx:r()*3,look:{k:'folk',look:r()*1e6|0},id:'w'+c+'_'+i,say:0});break}
  for(let i=0;i<90;i++){const x=3+(r()*(W-6)|0),y=4+(r()*(H-8)|0);if(m.g[y*W+x]===0&&!m.b[y*W+x]&&!folk.some(f=>Math.abs(f.x/T-x)<2&&Math.abs(f.y/T-y)<2)&&Math.abs(x-cx)>5)tree(m,r,ni,x,y)}
  return m}
 
@@ -49,6 +52,7 @@ function makeDun(c,d,f){const D=dungeon(c,d),r=rng(D.i*1009+f*71+1),W=52,H=52,th
  const s=R[0],far=R.slice(1).sort((a,b)=>Math.hypot(b.cx-s.cx,b.cy-s.cy)-Math.hypot(a.cx-s.cx,a.cy-s.cy)),e=far[0];
  R.forEach((q,i)=>{if(i&&q!==e&&r()<.4)for(let j=0;j<5;j++){const x=q.x+1+(r()*(q.w-3)|0),y=q.y+1+(r()*(q.h-3)|0);if(Math.abs(x-q.cx)>1&&Math.abs(y-q.cy)>1)fillR(m,x,y,2,1,2)}for(const[x,y]of[[q.x,q.y+1],[q.x+q.w-1,q.y+1],[q.x,q.y+q.h-1],[q.x+q.w-1,q.y+q.h-1]]){if(G_(m,x,y)!==5||[[1,0],[-1,0],[0,1],[0,-1]].filter(([a,b])=>G_(m,x+a,y+b)===3).length<2)continue;const t=r();m.b[y*W+x]=1;if(t<.4)obj(m,'pil'+th[1],()=>PROP.pillar(0,th[2]),x*T+12,y*T+20,{sh:9});else if(t<.75)obj(m,'cry'+th[3],()=>PROP.crystal(0,th[3]),x*T+12,y*T+20,{sh:9,glow:th[3]});else obj(m,'lamp0',()=>PROP.lamp(),x*T+12,y*T+20,{sh:9,glow:'#ffcf5a'})}});
  obj(m,'st1',()=>PROP.stairs(1),s.cx*T+12,s.cy*T+17,{flat:1,glow:'#fff2c8'});m.exits.push({x:s.cx,y:s.cy,w:1,h:1,to:f?{k:'dun',c,d,f:f-1,back:1}:{k:'field',c,d},label:f?'위층':'밖으로'});m.spawn=[s.cx*T+12,(s.cy+2)*T];
+ m.chests=[];R.forEach((q,i)=>{if(!i||q===e||r()>.38||m.chests.length>2)return;const x=q.x+(q.w>>1),y=q.y;if(G_(m,x,y-1)!==3||m.b[y*W+x])return;m.b[y*W+x]=1;const o={key:'chest0',f:()=>PROP.chest(0),x:x*T+12,y:y*T+20,sh:11,glow:'#ffcf5a'};m.objs.push(o);m.chests.push(o)});
  m.last=f===D.floors-1;m.end=[e.cx*T+12,e.cy*T+12];if(!m.last){obj(m,'st0',()=>PROP.stairs(0),e.cx*T+12,e.cy*T+17,{flat:1,glow:th[3]});m.exits.push({x:e.cx,y:e.cy,w:1,h:1,to:{k:'dun',c,d,f:f+1},label:'아래층'})}m.back=[e.cx*T+12,(e.cy+2)*T];m.max=20;return m}
 
 function makeSea(){const W=110,H=76,m=newMap('sea',W,H,4242,{g:'#9db866',p:'#e2cb98',wall:'#8d8478',w:'#3a86aa'},2),r=rng(99);m.name='다섯나라 바다';

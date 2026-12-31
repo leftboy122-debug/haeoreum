@@ -92,6 +92,9 @@ const itemPow=it=>it?Math.round((it.s===0?4+it.l*2.1:it.s===1?3+it.l*1.25:6+it.l
 const itemPrice=it=>Math.round((30+it.l*22)*RAR[it.r][2]);
 const SLOT=['무기','옷','장신구'],SLOTV=['공격','방어','체력·기력'];
 
+// 길동무: 끝낸 일이 늘면 따라온다. [이름, 필요한 일, 몬스터 몸, 색1, 색2, 크기, 위력, 멀리]
+const PETS=[['삽살이',3,'beast','#d9cdb4','#fff6e2',.6,.35,0,'들개'],['까치',10,'bird','#2f3140','#f4f2ea',.62,.45,0,'매'],['꼬마도깨비',30,'goblin','#58a7a0','#f1c04a',.6,.6,1,''],['아기산군',70,'beast','#e6a03c','#3a2a26',.55,.8,0,'호랑이'],['새끼이무기',150,'snake','#4aa28f','#ffe58a',.62,1.05,1,'이무기']];
+
 // 사람들
 const SUR=w('을 해 연 부 고 진 사 목 국 협 백 석 설 박 최 이 정 손 배 김 허 도 우 마'),GIV=w('가람 누리 다솜 마루 바우 보람 슬기 아람 여울 온새 이든 차돌 초롱 한결 하람 돌쇠 버들 샛별 솔 은결 미르 도담 나래 들찬 늘봄 새론 우솔 재담 큰솔 풀잎');
 const ROLE=w('나무꾼 어부 사냥꾼 옹기장이 베짜는이 약초꾼 떡장수 악사 나그네 농부 마부 글방선생 소금장수 숯쟁이 심마니 방물장수 석공 두부장수');
@@ -104,7 +107,8 @@ function townFolk(c){const r=rng(c*7919+17),a=[],C=CASTLES[c],nm=()=>pick(r,SUR)
 
 // 퀘스트: 성마다 10개. id = 성*10+k, 마을 사람 f가 f와 f+5를 차례로 준다
 const THING=w('질긴가죽 푸른깃 단단한뿔 반짝이는가루 마른꽃 낡은구리돈 맑은기름 검은이빨');
-function quest(id){const c=Math.floor(id/10),k=id%10,C=CASTLES[c],r=rng(id*131+3),fs=fieldSp(c),L=C.lv;let q={id,c,k,giver:k%5,lv:L};
+// 10000번부터는 되풀이 의뢰: 맡은 일을 다 끝낸 사람이 계속 준다
+function quest(id){if(id>=10000){const c=Math.floor((id-10000)/10),k=id%10,s=fieldSp(c)[k%3],L=CASTLES[c].lv;return{id,c,k,giver:k,lv:L,t:'kill',s,n:20,rep:1,title:SP[s].n+' 솎아내기',text:SP[s].n+' 떼가 또 불어났네. 스무 마리만 솎아 주게. 이 일은 몇 번이고 부탁할 수 있네.',exp:Math.round((10+4*L)*18),gold:Math.round(60+L*16)}}const c=Math.floor(id/10),k=id%10,C=CASTLES[c],r=rng(id*131+3),fs=fieldSp(c),L=C.lv;let q={id,c,k,giver:k%5,lv:L};
  const N=NATIONS[C.ni],nx=C.id<N.last?C.id+1:C.id-1;
  if(k===0||k===1||k===5){const s=fs[k===5?2:k];Object.assign(q,{t:'kill',s,n:[6,8,12][k===5?2:k],title:SP[s].n+' 몰아내기',text:pick(r,['성 밖에 @ 떼가 늘어 밭에도 못 나가. 좀 쫓아 주겠나?','어제 @ 때문에 짐을 다 버리고 도망쳤어. 혼을 내 주게.','아이들이 @ 무서워 울어. 자네라면 할 수 있겠지?']).replace('@',SP[s].n)})}
  else if(k===2||k===6){const s=fs[k===2?0:1],it=pick(r,THING);Object.assign(q,{t:'get',s,it,n:k===2?5:8,title:it+' 모으기',text:pick(r,['혼례에 쓸 @ 모자라. 들에서 구해다 주게.','약을 달이려면 @ 꼭 있어야 해.','장에 낼 @ 다 떨어졌어. 값은 잘 쳐줌세.']).replace('@',iga(it))+' '+iga(SP[s].n)+' 지니고 있어.'})}
