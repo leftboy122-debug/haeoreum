@@ -70,3 +70,4 @@ input,textarea{width:100%;font-size:16px;padding:9px;border:3px solid var(--wd);
 @media(prefers-reduced-motion:reduce){#cut h1,#gate span{animation:none}}
 #hud,#ov{transition:opacity .25s}body.binon #hud,body.binon #big,body.binon #ov{opacity:0!important}
 #cut h2{position:absolute;left:0;right:0;top:15%;margin:0;text-align:center;font:400 min(8vw,40px)/1.2 "Song Myung",serif;color:#ffe9b0;text-shadow:0 2px 6px #000,0 0 22px #000;animation:hin 1.2s both;pointer-events:none}
+#mountB{position:absolute;left:10px;bottom:186px;width:48px;height:48px;padding:0;border-radius:50%;border:2px solid var(--gd);background:var(--wd2);overflow:hidden;box-shadow:0 2px 6px #1c152088}#mountB canvas{width:100%;height:100%;display:block}#mountB.no{opacity:.5;filter:grayscale(1)}#mountB.on{border-color:#7ff0c8;box-shadow:0 0 10px #7ff0c8aa}#log{bottom:242px}

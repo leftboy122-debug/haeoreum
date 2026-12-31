@@ -29,18 +29,18 @@ def sheet(name,items,W=2048,q=86):
     for t,(px,py) in zip(items,pos):
         im.paste(t[1],(px,py));AT[t[0]]=[name,px,py,t[1].width,t[1].height,round(t[2],1),round(t[3],1),round(t[4],3)]
     im.save(f'{OUT}/{name}.webp',quality=q,method=6);print(name,im.size,len(items),os.path.getsize(f'{OUT}/{name}.webp')//1024,'KB')
-def torso(a):                                             # 몸 가운데: 위쪽 절반에서 넓은 줄의 중앙
-    al=a[...,3]>90;h=al.shape[0];xs=[]
-    for y in range(int(h*.3),int(h*.6)):
-        v=np.where(al[y])[0]
-        if len(v):xs.append(np.median(v))
-    return float(np.median(xs))
 def spill(a,who):                                         # 자홍 바탕에서 번진 분홍빛을 지운다
     from scipy import ndimage as nd
     a=a.copy();R,G,B=a[...,0],a[...,1],a[...,2];ed=nd.binary_dilation(a[...,3]<200,iterations=4 if who else 60);m=np.clip(np.minimum(R,B)-G,0,None)*ed
     if who==0:B[:]=np.minimum(B,G*.98);R[:]=np.where(m>12,np.minimum(R,G*1.35),R)
     else:R-=m*.9;B-=m*.9
     return a
+def torso(a):                                             # 몸 가운데: 위쪽 절반에서 넓은 줄의 중앙
+    al=a[...,3]>90;h=al.shape[0];xs=[]
+    for y in range(int(h*.3),int(h*.6)):
+        v=np.where(al[y])[0]
+        if len(v):xs.append(np.median(v))
+    return float(np.median(xs))
 def feet(a):                                              # 발 가운데
     al=a[...,3]>90;h=al.shape[0];v=np.where(al[int(h*.9):])[1];return float((v.min()+v.max())/2) if len(v) else a.shape[1]/2
 PH=3.5
@@ -84,6 +84,9 @@ for j in range(6):
                         if v>best[0]:best=(v,k0*z,(p[0]-30+wx-x0)/(k0*z))
                     ks.append((best[0],best[1]));hx[(r,c)]=best[2]
             ks.sort(reverse=True);k=float(np.median([q[1] for q in ks[:7]]));print('전투',j,g,round(k/(PH*58/B[(1,3)][0].shape[0]),2),[round(q[0],2) for q in ks[:7:3]],[round(q[1]/k,2) for q in ks])
+            kw=sc(old,.965 if j==5 else 1)                # 무기를 쥐고 걷기: 앞뒤는 한 장(다리는 코드가 움직인다), 옆은 네 장
+            for r,c in[(0,0),(2,0),(1,0),(1,1),(1,2),(1,3)]:
+                a=old[(r,c)][0];a=spill(a,1) if (j,g)==(0,'m') else a;im=small(img(a),kw);cx=torso(a);it.append((f"h{j}{g}{'dsu'[r]}k{c}",im,cx*kw,im.height,PH))
             for (r,c),(a,_) in B.items():
                 im=small(img(a),k);t=feet(a);h_=hx[(r,c)];w_=.7 if r!=1 else .35
                 if abs(h_-t)>a.shape[0]*.3:h_=t
@@ -257,13 +260,39 @@ if PART=='cast':                                           # 이야기 장면에
         for k in(['lord','smith','ride','rise','sail','shrine']):
             n=KD_.index(k);c=divmod(n,8);big(f'C{k}{v}',A[c][0],520,9);big(f'C{k}{v}_1',B[c][0],520*B[c][0].shape[0]/A[c][0].shape[0],9)
     S=grid('x17',4,3)
-    for c in(0,2,3):big(f'Cking{c}',S[(2,c)][0],560,9)
+    for c in(0,1,2,3):big(f'Cking{c}',S[(2,c)][0],560,9)
     sheet('cast',it,2048,84)
     for j in range(6):
         for g in 'mf':
             it.clear();N=grid(f'n{j}{g}',4,3);B=grid(f'b{j}{g}',4,3)
-            for k,a in(('d',N[(0,1)]),('u',N[(2,1)]),('s',N[(1,0)]),('b',B[(1,0)])):big(f'C{j}{g}{k}',a[0],a[0].shape[0],5.6)
+            for k,a in(('d',N[(0,1)]),('u0',N[(2,0)]),('u',N[(2,1)]),('u2',N[(2,2)]),('s0',N[(1,0)]),('s1',N[(1,1)]),('s2',N[(1,2)]),('s3',N[(1,3)]),('b',B[(1,0)])):
+                a=a[0];im=img(a);cx=(torso(a) if k[0] in 'us' else feet(a));it.append((f'C{j}{g}{k}',im,cx,im.height,5.6))
             sheet(f'c{j}{g}',it,1024,84)
+if PART=='drum':                                           # 북과 북을 찢는 그믐왕, 어둠에 잠긴 세상
+    it=[];S=grid('drum',3,3)
+    for n,k in enumerate(['Kdrum0','Kdrum1','Kdrum2']+[f'Kfrag{i}' for i in range(5)]+['Kbits']):
+        a=S[divmod(n,3)][0];h=560 if n<3 else 330;z=min(1,h/max(a.shape[:2]));im=small(img(a),z);it.append((k,im,im.width/2,im.height,9))
+    sheet('drum',it,1700,86);it=[];S=grid('rip',2,2)
+    for n in range(4):
+        a=S[divmod(n,2)][0];z=min(1,820/a.shape[0]);im=small(img(a),z);it.append((f'KT{n}',im,im.width/2,im.height,9))
+    sheet('rip',it,1900,86)
+    for n in(1,2):t=Image.open(find(f'dark{n}')).convert('RGB');t.thumbnail((1200,2100));t.save(f'{OUT}/dark{n}.webp',quality=84,method=6);print(n,t.size)
+if PART=='ride':                                           # 말과 말 탄 사람. 기준점은 말은 안장, 사람은 엉덩이
+    it=[];S=grid('horse',4,3);P=3.4;HT=62
+    hs=np.median([S[(0,c)][0].shape[0] for c in range(4)])
+    for r,d in enumerate('sdu'):
+        for c in range(4):
+            a=S[(r,c)][0];k=P*HT/(hs if r==0 else np.median([S[(r,q)][0].shape[0] for q in range(4)]));im=small(img(a),k);it.append((f'H{d}{c}',im,im.width*(.535 if r==0 else torso(a)/a.shape[1]),im.height,P))
+    I=grid('horse2',2,1) if find('horse2') else {}
+    for c in range(2):
+        if (0,c) in I:a=I[(0,c)][0];k=P*HT*1.0/I[(0,0)][0].shape[0];im=small(img(a),k);it.append((f'Hi{c}',im,im.width*.52,im.height,P))
+    for g in 'mf':
+        S=grid('ride'+g,6,3)
+        for j in range(6):
+            k=P*51/np.median([S[(r,j)][0].shape[0] for r in range(3)])
+            for r,d in enumerate('dsu'):
+                a=S[(r,j)][0];im=small(img(a),k);cx=feet(a)-(.13*a.shape[0] if d=='s' else 0);it.append((f'R{j}{g}{d}',im,cx*k,im.height*.69,P))
+    sheet('ride',it,2000,86)
 if PART=='merge':
     import glob
     for f in sorted(glob.glob('part_*.json')):AT.update(json.load(open(f)))

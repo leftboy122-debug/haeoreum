@@ -59,7 +59,7 @@ function playStep(G,s,t,o){const n=G.n,b=s%n,ch=G.dr[b%G.dr.length],lp=Math.floo
 /* ---------- 지금 어디인가 ---------- */
 const SCMOOD={night:1,cave:1,market:1,temple:1,palace:3,water:3,river:4,snow:3,sea:3,village:4,gate:4,morning:0,mount:0,forge:2,gate0:2};
 let BG={key:'',s:0,t:0,bus:null},forceK=null;
-function wantSong(){if(forceK)return forceK;if(typeof CUT!=='undefined'&&CUT){const s=CUT.L[CUT.i];return s?'c'+(s.h&&!s.t?2:s.r?(s.dim?1:0):SCMOOD[s.bg]??0):BG.key}if(!S||!M)return'c0';if(M.indoor&&BG.key[0]==='t')return BG.key;const bs=mobs.find(m=>m.boss&&!m.dead&&m.in&&m.ag);if(bs)return'b'+(M.c!=null?CASTLES[M.c].ni:3);if(M.k==='sea')return's0';if(M.k==='trial')return'r0';if(M.k==='dun')return'd'+(M.c*6+(M.d||0));if(M.k==='field')return'f'+M.c;return't'+(M.c||0)}
+function wantSong(){if(forceK)return forceK;if(typeof CUT!=='undefined'&&CUT){const s=CUT.L[CUT.i];return s?'c'+(s.h&&!s.t?2:s.mo!=null?s.mo:s.pic?1:s.r?(s.dim?1:0):SCMOOD[s.bg]??0):BG.key}if(!S||!M)return'c0';if(M.indoor&&BG.key[0]==='t')return BG.key;const bs=mobs.find(m=>m.boss&&!m.dead&&m.in&&m.ag);if(bs)return'b'+(M.c!=null?CASTLES[M.c].ni:3);if(M.k==='sea')return's0';if(M.k==='trial')return'r0';if(M.k==='dun')return'd'+(M.c*6+(M.d||0));if(M.k==='field')return'f'+M.c;return't'+(M.c||0)}
 function song(){}
 let hold='';let holdT=0;
 function music(){if(!AC||AC.state!=='running'||!mus)return;const T=AC.currentTime;if(!snd.m){if(BG.bus){BG.bus.gain.cancelScheduledValues(T);BG.bus.gain.setTargetAtTime(0,T,.1);BG.bus=null;BG.key=''}return}

@@ -20,7 +20,7 @@ Playwright와 Chromium이 필요하다. `conn`의 bad 0, `audit`의 빈 목록, 
 python3 tools/pack.py hero0
 python3 tools/pack.py merge
 ```
-- 구간: `hero0`~`hero5`(직업), `folk`(마을 사람, 가게 주인), `mobs`(몬스터, 보스, 짐승), `gods`, `scene`(건물, 나무, 소품), `icons`, `fx`(효과, 풀꽃), `tex`(바닥, 첫 화면).
+- 구간: `hero0`~`hero5`(직업), `folk`(마을 사람, 가게 주인), `mobs`(몬스터, 보스, 짐승), `gods`, `scene`(건물, 나무, 소품), `icons`, `fx`(효과, 풀꽃), `tex`(바닥, 첫 화면), `cast`(장면의 큰 인물), `drum`(북과 찢는 장면, 어둠 그림), `ride`(말).
 - 시트 이름: `n0m`은 직업 0 남자 걸음(앞, 옆, 뒤 x 4), `a`는 공격, `b`는 전투 자세, `w`는 키 기준, `npc`/`g`/`walk2`는 마을 사람, `mob`은 서 있는 몬스터, `x`/`y`는 몬스터 동작, `shop`/`shopb`는 가게 주인, `sk`는 기술 아이콘.
 - `sprites.js`는 그림이 아직 안 왔으면 `art.js`가 코드로 그린 그림을 대신 쓴다. 앞뒤 걸음은 `walkRig`가 두 다리를 따로 움직여 만든다. 다리 위치는 `RIGH`(직업)와 `RIGV`(마을 사람)에 있다.
 - 새 그림은 돈이 드는 외부 서비스로 만든다. 만들기 전에 값과 장수를 사용자에게 알린다.
@@ -30,7 +30,12 @@ python3 tools/pack.py merge
 - `n0`~`n6`은 나라에 처음 갔을 때 나오는 역사와 지금 형편이다 (`HIST`). 역사 이야기는 널리 전하는 건국 이야기만 쓰고, "그러나 지금"부터가 이 게임의 이야기다. 대사를 고치면 녹음도 다시 만들어야 한다.
 - 음성은 `voice/장면_컷번호.mp3` 녹음을 튼다. 있는 녹음은 `voice/list.js`에 적는다. 여자 성주는 끝에 `f`가 붙는다. 녹음이 없으면 기기의 한국어 목소리로 읽는다. 새 녹음의 해설 목소리는 `voice/open_6.mp3`를 견본으로 준다.
 - 모든 컷을 한 장으로 보기: `node tools/test/scene.js` (가로 화면은 `node tools/test/scene.js all w`), 결과는 `tools/test/out/scene.jpg`.
+- 인물의 `walk`는 보폭만큼 실제로 걷는다. 컷에 `go`를 주면 땅이 뒤로 흐른다. `ride0m`은 말 탄 전사 남자다. `vk`는 컷 번호 대신 쓸 녹음 이름이다. `pic`은 통그림(`img/이름.webp`).
 - 큰 인물 그림은 `python3 tools/pack.py cast`로 묶는다.
+
+## 말과 전투 걸음
+- `S.horse`는 말을 가졌는지, `S.hon`은 저절로 탈지, `P1.ride`는 지금 탔는지다 (`game.js`의 `canRide`, `horseTick`). 그림은 `rideSpr`이 말(`H..`)과 사람(`R..`)을 안장에 맞춰 겹친다. 묶음은 `ride`, 원본은 `horse`, `horse2`, `ridem`, `ridef`.
+- 전투 중 걸음은 무기를 쥔 `w` 원본에서 뽑은 `..k` 그림이다. 확인: `node tools/test/ride.js`, 결과는 `tools/test/out/ride.png`.
 
 ## 음악
 - `bgm.js`가 코드로 작곡하고 연주한다. 곡 이름의 첫 글자가 곳이다: `t` 성, `f` 들, `d` 던전, `b` 보스, `s` 바다, `r` 시련, `c` 이야기 장면. 뒤의 번호가 씨앗이라 같은 곳은 늘 같은 곡이다.
