@@ -9,7 +9,7 @@ if(window.speechSynthesis){koVoice();try{speechSynthesis.addEventListener('voice
 // 아이폰은 손가락이 닿은 순간에 한 번 말해 두어야 그 뒤로 저절로 말할 수 있다
 let voWarm=0;function warmVoice(){if(voWarm||!window.speechSynthesis)return;voWarm=1;try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}catch(e){}}
 // 녹음은 게임 소리와 같은 길로 튼다 (아이폰에서 저절로 이어 틀 수 있다)
-const voLoad=id=>{if(!VO[id]||!AC)return null;let p=VOB.get(id);if(!p){p=fetch('voice/'+id+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((y,n)=>AC.decodeAudioData(b,y,n)));p.catch(()=>VOB.delete(id));VOB.set(id,p);if(VOB.size>26)VOB.delete(VOB.keys().next().value)}return p};
+const voLoad=id=>{if(!VO[id]||!AC)return null;let p=VOB.get(id);if(!p){p=fetch('voice/'+id+'.mp3'+(window.VER||'')).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((y,n)=>AC.decodeAudioData(b,y,n)));p.catch(()=>VOB.delete(id));VOB.set(id,p);if(VOB.size>26)VOB.delete(VOB.keys().next().value)}return p};
 let voTok=0;
 function hush(){voTok++;if(typeof duck==='function')duck(false);try{if(voEl){voEl.onended=null;voEl.stop();voEl=null}if(window.speechSynthesis)speechSynthesis.cancel()}catch(e){}}
 function speak(id,t,role,end0){hush();if(!voOn())return false;const end=()=>{duck(false);end0()};duck(true);const tok=voTok,p=voLoad(id);if(p){p.then(b=>{if(tok!==voTok)return;const s=AC.createBufferSource(),g=AC.createGain();s.buffer=b;g.gain.value=1.15;s.connect(g);g.connect(AC.destination);s.onended=()=>{if(tok===voTok)end()};voEl=s;s.start()}).catch(()=>{if(tok===voTok&&!sayTTS(t,role,end))end()});return true}

@@ -7,6 +7,12 @@
 - 옛 저장이 계속 열려야 한다. 저장 칸을 새로 만들면 값이 없을 때도 돌아가게 한다 (`ui.js`의 `valid`, `newSave`).
 - 모든 파일이 한 전역 공간을 쓴다. 새 이름이 겹치지 않는지 확인한다. 순서: data, art, atlas, sprites, world, fx, gods, game, bgm, scene, edit, ui.
 
+## 올리기 전
+```bash
+python3 tools/stamp.py
+```
+파일 주소에 판 번호를 새로 붙인다. 빼먹으면 GitHub Pages가 기억해 둔 옛 파일과 섞여 게임이 멈출 수 있다. claude.ai 쪽에는 판 번호를 뺀 `index.html`을 올린다.
+
 ## 고친 뒤 검사
 ```bash
 tools/test/run.sh

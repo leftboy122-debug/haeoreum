@@ -1,7 +1,7 @@
 // 해오름 다섯나라 — 원화 그림. 묶음을 불러와 쓰고, 아직 안 온 그림은 코드로 그린 그림이 대신한다
 const IM={},IMW={},ACV=new Map();let ASK={};
 const artOn=()=>!(typeof S!=='undefined'&&S&&S.art===0);
-const need_=n=>{if(IM[n]||ASK[n])return;ASK[n]=1;const i=new Image;i.onload=()=>{IM[n]=i;artLoaded(n)};i.onerror=()=>{ASK[n]=0};i.src='img/'+n+'.webp'};
+const need_=n=>{if(IM[n]||ASK[n])return;ASK[n]=1;const i=new Image;i.onload=()=>{IM[n]=i;artLoaded(n)};i.onerror=()=>{ASK[n]=0};i.src='img/'+n+'.webp'+(window.VER||'')};
 const ready=k=>{const a=ART[k];if(!a)return false;if(!IM[a[0]]){need_(a[0]);return false}return true};
 let artTimer=0;function artLoaded(n){if(/^x/.test(n)||/build|nature|indoor|more|flora/.test(n)){clearTimeout(artTimer);artTimer=setTimeout(()=>{CACHE.forEach((v,k)=>{if(!/^i|^gl|^gi/.test(k))CACHE.delete(k)});if(typeof M!=='undefined'&&M)M.chunks.clear();if(typeof ED!=='undefined'&&ED)draw()},60)}if(n==='icons'&&typeof S!=='undefined'&&S)padDirty=1;if(n==='title'&&typeof poster==='function'&&(typeof S==='undefined'||!S))poster();if(/^h\d/.test(n)&&typeof S!=='undefined'&&S&&$('face'))faceDraw()}
 // 한 장을 캔버스로 떠낸다. fit: 기준점을 가운데 아래로 맞춘 여백 있는 그림
