@@ -57,7 +57,7 @@ function playStep(G,s,t,o){const n=G.n,b=s%n,ch=G.dr[b%G.dr.length],lp=Math.floo
  if(G.pad&&b===0&&(st/n)%2===0)INS.pad(t,pit(G,[0,3,1,0][(st/n>>1)%4])/(G.root>150?2:1),n*G.q*2,.8,o);
  if(ch!=='.'&&DRM[ch])DRM[ch](t,G.dv*(b===0?1:.72),o);if(G.ty!=='c'&&st===0&&lp%2===0&&G.ty!=='b')DRM.j(t,.16,o)}
 /* ---------- 지금 어디인가 ---------- */
-const SCMOOD={night:1,cave:1,market:1,temple:1,palace:3,water:3,snow:3,sea:3,village:4,gate:4,morning:0,mount:0,forge:2,gate0:2};
+const SCMOOD={night:1,cave:1,market:1,temple:1,palace:3,water:3,river:4,snow:3,sea:3,village:4,gate:4,morning:0,mount:0,forge:2,gate0:2};
 let BG={key:'',s:0,t:0,bus:null},forceK=null;
 function wantSong(){if(forceK)return forceK;if(typeof CUT!=='undefined'&&CUT){const s=CUT.L[CUT.i];return s?'c'+(s.h&&!s.t?2:s.r?(s.dim?1:0):SCMOOD[s.bg]??0):BG.key}if(!S||!M)return'c0';if(M.indoor&&BG.key[0]==='t')return BG.key;const bs=mobs.find(m=>m.boss&&!m.dead&&m.in&&m.ag);if(bs)return'b'+(M.c!=null?CASTLES[M.c].ni:3);if(M.k==='sea')return's0';if(M.k==='trial')return'r0';if(M.k==='dun')return'd'+(M.c*6+(M.d||0));if(M.k==='field')return'f'+M.c;return't'+(M.c||0)}
 function song(){}

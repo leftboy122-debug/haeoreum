@@ -46,13 +46,14 @@ const SET={
 };
 const PALS={0:['bpal',0],1:['bpal1'],2:['bpal',2],3:['bpal',3],4:['bpal',4],5:['btwo'],6:['bpal6']},SCLAND=['mount','snow','water','mount','forge','gate','sea'];
 const BGC=new Map();
-const setReady=(id,extra)=>{let ok=true;if(extra!=null&&PALS[extra]&&!ready(PALS[extra][0]))ok=false;if(id==='title')return!!IM.title;const s=SET[id];for(const p of s.pr)if(ART[p[0]]&&!ready(p[0]))ok=false;if(!IM[s.gr[0]]){need_(s.gr[0]);ok=false}return ok};
+const setReady=(id,extra)=>{let ok=true;if(SET[id]&&SET[id].rv&&!IM.xwater){need_('xwater');ok=false}if(extra!=null&&PALS[extra]&&!ready(PALS[extra][0]))ok=false;if(id==='title')return!!IM.title;const s=SET[id];for(const p of s.pr)if(ART[p[0]]&&!ready(p[0]))ok=false;if(!IM[s.gr[0]]){need_(s.gr[0]);ok=false}return ok};
 function backdrop(id,W,H,q,extra){const key=id+'|'+W+'|'+H+'|'+(extra||'');let c=BGC.get(key);if(c)return c;const s=SET[id],full=setReady(id,extra),w=W*1.24,h=H*1.12,hz=h*.6;c=document.createElement('canvas');c.width=w*q;c.height=h*q;const g=c.getContext('2d');g.scale(q,q);g.imageSmoothingQuality='high';const lg=(y0,y1,a)=>{const l=g.createLinearGradient(0,y0,0,y1);a.forEach((k,i)=>l.addColorStop(i/(a.length-1),k));return l};g.fillStyle=lg(0,hz,s.sky);g.fillRect(0,0,w,h);
  if(s.hall){for(let i=0;i<7;i++){const x=w*(i+.5)/7;g.fillStyle=lg(0,hz,['#5a1f1a','#a03a2c','#7a2a22']);g.fillRect(x-w*.017,0,w*.034,hz);g.fillStyle='#e2a83c';g.fillRect(x-w*.022,hz-h*.02,w*.044,h*.012);if(i<6){g.fillStyle='#f0dcae';g.globalAlpha=.8;g.fillRect(x+w*.03,h*.13,w*.083,hz-h*.17);g.globalAlpha=1;g.strokeStyle='#5a2f24';g.lineWidth=2;for(let k=0;k<5;k++){g.strokeRect(x+w*.03+k*w*.0166,h*.13,w*.0166,hz-h*.17)}for(let k=1;k<6;k++){g.beginPath();g.moveTo(x+w*.03,h*.13+(hz-h*.17)*k/6);g.lineTo(x+w*.113,h*.13+(hz-h*.17)*k/6);g.stroke()}}}g.fillStyle='#2d6f73';g.fillRect(0,h*.085,w,h*.03);g.fillStyle='#e2a83c';for(let i=0;i<40;i++)g.fillRect(i*w/40,h*.093,w/90,h*.012)}
  if(s.orb){const[o,ox,oy]=s.orb,x=w*ox,y=h*oy,R=Math.min(w*.12,h*.09),l=g.createRadialGradient(x,y,R*.4,x,y,R*4);if(o==='sun'){l.addColorStop(0,'#fff2c8dd');l.addColorStop(1,'#ffdca000');g.fillStyle=l;g.fillRect(0,0,w,hz);g.fillStyle='#f4694f';g.beginPath();g.arc(x,y,R,0,7);g.fill()}else{l.addColorStop(0,'#b56cf0aa');l.addColorStop(.35,'#6a3fa055');l.addColorStop(1,'#6a3fa000');g.fillStyle=l;g.fillRect(0,0,w,hz);g.fillStyle='#05040c';g.beginPath();g.arc(x,y,R,0,7);g.fill();g.strokeStyle='#d8b0ff';g.lineWidth=1.6;g.stroke()}}
  if(id==='night'||id==='market'||id==='temple'){g.fillStyle='#fff';for(let i=0;i<120;i++){g.globalAlpha=.2+h2(i,3,5)*.6;g.fillRect(w*h2(i,1,5),hz*.8*h2(i,2,5),1.5,1.5)}g.globalAlpha=1}
  (s.ri||[]).forEach((k,l)=>{const base=hz+2,A=h*(.24-l*.065);g.fillStyle=lg(base-A,base,[k,k]);g.beginPath();g.moveTo(0,base);for(let i=0;i<=60;i++){const x=i/60*w,u=i/60*7+l*9.7;g.lineTo(x,base-A*(.35+.4*Math.abs(Math.sin(u*.9+l))*Math.abs(Math.cos(u*.37))+.25*Math.sin(u*2.3+l*3)*.5+.14*h2(i,l,31)))}g.lineTo(w,base);g.fill();g.fillStyle=lg(base-A*.5,base,['#ffffff00',(s.sky[2]+'66')]);g.fillRect(0,base-A*.5,w,A*.5)});
  {const P=new Path2D;P.rect(0,hz,w,h-hz);g.fillStyle=s.gr[1];g.fill(P);const pt=pat(g,s.gr[0].slice(1),s.sea?.6:.5);if(pt){g.save();g.clip(P);g.translate(0,hz);g.scale(1,.5);g.fillStyle=pt;g.fillRect(0,0,w,(h-hz)*2);g.restore();g.globalCompositeOperation=s.white?'screen':'color';g.globalAlpha=s.white?.75:.45;g.fillStyle=s.gr[1];g.fill(P);if(s.dark||s.hall){g.globalCompositeOperation='multiply';g.globalAlpha=.8;g.fill(P)}g.globalAlpha=1;g.globalCompositeOperation='source-over'}g.fillStyle=lg(hz,h,[s.sky[2]+'88',s.sky[2]+'00','#0a061488']);g.fill(P)}
+ if(s.rv){const y1=h*.71,P=new Path2D;P.moveTo(0,hz);P.lineTo(w,hz);P.lineTo(w,y1);for(let i=20;i>=0;i--)P.lineTo(w*i/20,y1+Math.sin(i*1.3)*h*.008);P.closePath();g.fillStyle='#4a8c9a';g.fill(P);const pt=pat(g,'water',.6);if(pt){g.save();g.clip(P);g.translate(0,hz);g.scale(1,.5);g.fillStyle=pt;g.fillRect(0,0,w,h);g.restore()}g.strokeStyle='#e8f6f2';g.lineWidth=3;g.globalAlpha=.7;g.beginPath();for(let i=0;i<=20;i++)g.lineTo(w*i/20,y1+Math.sin(i*1.3)*h*.008);g.stroke();g.globalAlpha=1}
  const pr=[...s.pr];if(extra!=null&&PALS[extra]){const[k,n]=PALS[extra];pr.unshift([k,.5,.635,.34,n])}
  pr.sort((a,b)=>a[2]-b[2]).forEach(([k,x,y,z,n])=>{if(!ART[k]||!ready(k))return;const im=crop(k,n!=null?{id:'n'+n,paint:roofTint(n)}:{}),H_=Math.min(h*z,w*z*1.5),W_=H_*im.width/im.height,X=w*(.1+x*.8);if(!s.sea){g.fillStyle='#0a061455';g.beginPath();g.ellipse(X,h*y,W_*.42,H_*.05,0,0,7);g.fill()}g.drawImage(im,X-W_/2,h*y-H_,W_,H_)});
  if(s.dark){g.fillStyle=`rgba(12,8,30,${s.dark})`;g.fillRect(0,0,w,h)}
@@ -157,7 +158,7 @@ const SCENES={
 };
 // 나라에 처음 들어설 때: 그 나라가 어떻게 태어났고 지금 어떤지. y는 위에 뜨는 해, sp는 읽을 글
 const HIST=[
- [{bg:'water',y:'기원전 37년',a:[['C1ms',.4,.86,.36,'walk']],f:['chase'],t:'활을 잘 쏘던 주몽이, 쫓기던 끝에 큰 강 앞에 섰다.',sp:'기원전 삼십칠 년. 활을 잘 쏘던 주몽이, 쫓기던 끝에 큰 강 앞에 섰다.'},
+ [{bg:'river',y:'기원전 37년',a:[['C1ms',.4,.86,.36,'walk']],f:['chase'],t:'활을 잘 쏘던 주몽이, 쫓기던 끝에 큰 강 앞에 섰다.',sp:'기원전 삼십칠 년. 활을 잘 쏘던 주몽이, 쫓기던 끝에 큰 강 앞에 섰다.'},
   {bg:'water',f:['turtles','motes'],a:[['C1mu',.5,.76,.24]],c:[1,1.1,0,.03],t:'그러자 물고기와 자라가 떠올라, 다리를 놓아 주었다고 전해진다.'},
   {bg:'mount',p:0,h:'고구려',f:['petal'],c:[1,1.12,0,-.03],t:'강을 건넌 주몽은 졸본에 도읍을 정하고, 나라를 세웠다. 고구려다.'},
   {bg:'mount',p:0,a:[['C1mb',.24,.86,.36,'l'],['C5mb',.74,.88,.38,'r',1]],f:['petal'],t:'험한 산마다 성을 쌓고, 말 위에서 활을 쏘는 무사들이 북쪽을 지켰다.'},
@@ -194,6 +195,7 @@ const HIST=[
   {bg:'sea',p:6,h:'왜',f:['petal'],c:[1,1.12,0,-.03],t:'왜. 화산과 숲 사이에 논을 일구고, 배를 타고 뭍의 나라들과 오갔다.'},
   {bg:'sea',f:['fog','smoke'],sm:1,a:[['pfoe',.6,.78,.26,'walk',1]],t:'그러나 지금, 검은 돛단배가 지나간 뒤로 바다의 안개가 걷히지 않는다.'},
   {bg:'sea',a:[['Csail1',.34,.88,.42]],f:['fog'],t:'뱃사람들은 배를 묶어 두고, 등불만 밝힌 채 바다가 열리기를 기다린다.'}]];
+SET.river={sky:['#2a4a5c','#8fa6a0','#e8cfa0'],ri:['#6f8a8c','#5a7674','#48625c'],gr:['xgrass','#7f9a5a'],rv:1,pr:[['tpine0',.02,.7,.34],['tpine1',.96,.72,.36],['prock0',.7,.735,.07]]};
 SET.gate0={sky:['#1a1636','#6a3a5a','#e08a5a'],ri:['#5a3a5a','#4a304c','#38243c'],gr:['xcobble','#7a5a5a'],pr:[['bgate',.5,.63,.34,0],['pbeacon',.1,.66,.2],['pbeacon',.9,.66,.2],['tpine0',.0,.74,.3]],dark:.08};
 HIST.forEach((h,i)=>SCENES['n'+i]=h);
 const sceneSeen=k=>S&&(S.seen||(S.seen={}))[k];
