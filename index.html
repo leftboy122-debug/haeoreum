@@ -1,14 +1,15 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><title>해오름 다섯나라</title>
-<meta name="claude:search" content="옛 한국 다섯 나라를 배경으로 한 오리지널 도트 액션 RPG 게임. 나라와 직업을 골라 들과 던전에서 몬스터를 잡고, 퀘스트를 하고, 99레벨 뒤 승급하고, 배를 타고 바다를 건넌다. 휴대폰 터치와 키보드로 하는 혼자 하는 pixel art role-playing game.">
+<meta name="claude:search" content="옛 한국 다섯 나라를 배경으로 한 오리지널 2D 액션 RPG 게임. 부드러운 그림체의 큰 성과 집 안을 돌아다니고, 나라와 직업을 골라 들과 던전에서 몬스터를 잡고, 퀘스트를 하고, 99레벨 뒤 승급하고, 배를 타고 바다를 건넌다. 휴대폰 터치와 키보드로 하는 혼자 하는 illustrated 2D role-playing game.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=Song+Myung&display=swap">
 <link rel="stylesheet" href="style.css"></head><body>
 <canvas id="cv"></canvas><canvas id="ov"></canvas>
 <div id="title"><canvas id="poster"></canvas><div id="tbox"><h1>해오름<br>다섯나라</h1><p>깨진 북을 이어 잃어버린 새벽을 되찾는 이야기</p><button id="cont" class="btn red" hidden>이어하기</button><button id="new" class="btn">새로 시작</button></div></div>
 <div id="hud" hidden>
- <button id="stat" aria-label="상태 보기"><canvas id="face" width="30" height="30"></canvas><span id="who"></span><i class="bar hp"><b></b><em></em></i><i class="bar mp"><b></b><em></em></i></button>
+ <button id="stat" aria-label="상태 보기"><canvas id="face" width="180" height="180"></canvas><span id="who"></span><i class="bar hp"><b></b><em></em></i><i class="bar mp"><b></b><em></em></i></button>
  <div id="right"><canvas id="mini" width="96" height="72"></canvas><span id="place"></span></div>
- <button id="track"></button>
+ <div id="qbox"><button id="qh">할 일</button><div id="ql"></div></div>
  <div id="boss" hidden><span></span><i class="bar hp"><b></b></i></div>
  <div id="log" aria-live="polite"></div>
  <div id="stick"><i></i></div>
