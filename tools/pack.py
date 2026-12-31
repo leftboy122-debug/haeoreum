@@ -45,6 +45,7 @@ def feet(a):                                              # 발 가운데
     al=a[...,3]>90;h=al.shape[0];v=np.where(al[int(h*.9):])[1];return float((v.min()+v.max())/2) if len(v) else a.shape[1]/2
 PH=3.5
 PART=sys.argv[1]
+KD_='lord smith cloth herb inn ride master rise gem tavern shrine store school fortune sail home'.split()
 HK={5:.97}
 for j in range(6):
     for g in 'mf':
@@ -247,6 +248,22 @@ if PART=='tex':
             y,x=divmod(n,2);t=a[y*h+7:y*h+h-7,x*h+7:x*h+h-7];t=tile(t);lo=np.asarray(Image.fromarray(t.astype('uint8')).resize((3,3),Image.BOX).resize((t.shape[1],t.shape[0]),Image.BICUBIC)).astype(float);t=t-lo+t.mean((0,1))
             Image.fromarray(np.clip(t,0,255).astype('uint8')).resize((320,320),Image.LANCZOS).save(f'{OUT}/x{k}.webp',quality=84)
     t=Image.open('title.jpg').convert('RGB');t.thumbnail((1200,2100));t.save(f'{OUT}/title.webp',quality=84,method=6)
+if PART=='cast':                                           # 이야기 장면에 쓰는 큰 인물
+    it=[]
+    def big(k,a,h,p):
+        z=h/a.shape[0];im=small(img(a),z) if z<1 else img(a);dst=(k,im,feet(a)*min(z,1),im.height,p);it.append(dst)
+    for v in range(2):
+        A,B=grid(f'shop{v}',8,2),grid(f'shopb{v}',8,2)
+        for k in(['lord','smith','ride','rise','sail','shrine']):
+            n=KD_.index(k);c=divmod(n,8);big(f'C{k}{v}',A[c][0],520,9);big(f'C{k}{v}_1',B[c][0],520*B[c][0].shape[0]/A[c][0].shape[0],9)
+    S=grid('x17',4,3)
+    for c in(0,2,3):big(f'Cking{c}',S[(2,c)][0],560,9)
+    sheet('cast',it,2048,84)
+    for j in range(6):
+        for g in 'mf':
+            it.clear();N=grid(f'n{j}{g}',4,3);B=grid(f'b{j}{g}',4,3)
+            for k,a in(('d',N[(0,1)]),('u',N[(2,1)]),('s',N[(1,0)]),('b',B[(1,0)])):big(f'C{j}{g}{k}',a[0],a[0].shape[0],5.6)
+            sheet(f'c{j}{g}',it,1024,84)
 if PART=='merge':
     import glob
     for f in sorted(glob.glob('part_*.json')):AT.update(json.load(open(f)))

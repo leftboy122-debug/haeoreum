@@ -5,7 +5,7 @@
 - 사용자는 한국어로 이야기한다. 답과 게임 글, 커밋 글은 한국어로 쓴다.
 - 빌드 단계가 없다. `main`에 바로 올린다. PR은 사용자가 달라고 할 때만 만든다.
 - 옛 저장이 계속 열려야 한다. 저장 칸을 새로 만들면 값이 없을 때도 돌아가게 한다 (`ui.js`의 `valid`, `newSave`).
-- 모든 파일이 한 전역 공간을 쓴다. 새 이름이 겹치지 않는지 확인한다. 순서: data, art, atlas, sprites, world, fx, gods, game, edit, ui.
+- 모든 파일이 한 전역 공간을 쓴다. 새 이름이 겹치지 않는지 확인한다. 순서: data, art, atlas, sprites, world, fx, gods, game, scene, edit, ui.
 
 ## 고친 뒤 검사
 ```bash
@@ -24,6 +24,12 @@ python3 tools/pack.py merge
 - 시트 이름: `n0m`은 직업 0 남자 걸음(앞, 옆, 뒤 x 4), `a`는 공격, `b`는 전투 자세, `w`는 키 기준, `npc`/`g`/`walk2`는 마을 사람, `mob`은 서 있는 몬스터, `x`/`y`는 몬스터 동작, `shop`/`shopb`는 가게 주인, `sk`는 기술 아이콘.
 - `sprites.js`는 그림이 아직 안 왔으면 `art.js`가 코드로 그린 그림을 대신 쓴다. 앞뒤 걸음은 `walkRig`가 두 다리를 따로 움직여 만든다. 다리 위치는 `RIGH`(직업)와 `RIGV`(마을 사람)에 있다.
 - 새 그림은 돈이 드는 외부 서비스로 만든다. 만들기 전에 값과 장수를 사용자에게 알린다.
+
+## 이야기 장면
+- `scene.js`의 `SCENES`에 대본이 있다. `open`은 오프닝, `begin`은 새 캐릭터, `c0`~`c14`는 각 장, `rise`는 승급, `n0`~`n6`은 나라 도착이다. 컷의 뜻은 `playScene` 위의 설명을 본다.
+- 음성은 기기의 한국어 목소리로 읽는다. 녹음을 넣으려면 `voice/장면_컷번호.mp3`를 두고 `VO`에 이름을 적는다 (예: `VO.open_0=1`).
+- 모든 컷을 한 장으로 보기: `node tools/test/scene.js` (가로 화면은 `node tools/test/scene.js all w`), 결과는 `tools/test/out/scene.jpg`.
+- 큰 인물 그림은 `python3 tools/pack.py cast`로 묶는다.
 
 ## 아직 못 한 것
 - 실제 아이폰에서 속도와 메모리를 확인하지 못했다.
