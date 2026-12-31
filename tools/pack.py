@@ -35,6 +35,12 @@ def torso(a):                                             # 몸 가운데: 위�
         v=np.where(al[y])[0]
         if len(v):xs.append(np.median(v))
     return float(np.median(xs))
+def spill(a,who):                                         # 자홍 바탕에서 번진 분홍빛을 지운다
+    from scipy import ndimage as nd
+    a=a.copy();R,G,B=a[...,0],a[...,1],a[...,2];ed=nd.binary_dilation(a[...,3]<200,iterations=4 if who else 60);m=np.clip(np.minimum(R,B)-G,0,None)*ed
+    if who==0:B[:]=np.minimum(B,G*.98);R[:]=np.where(m>12,np.minimum(R,G*1.35),R)
+    else:R-=m*.9;B-=m*.9
+    return a
 def feet(a):                                              # 발 가운데
     al=a[...,3]>90;h=al.shape[0];v=np.where(al[int(h*.9):])[1];return float((v.min()+v.max())/2) if len(v) else a.shape[1]/2
 PH=3.5
@@ -53,6 +59,34 @@ for j in range(6):
                     if (r,c) not in S:continue
                     k=sc(w,HK.get(j,1)) if tag=='w' else sc(old,.965 if j==5 else 1);a=S[(r,c)][0];im=small(img(a),k);cx=torso(a) if tag=='w' else (torso(a)*.35+feet(a)*.65)
                     it.append((f"h{j}{g}{'dsu'[r]}{tag}{c}",im,cx*k,im.height,PH))
+        # 뒷모습의 두 걸음이 같은 팔이면, 팔만 좌우로 뒤집어 반대 걸음을 만든다
+        if j<2 and g=='m':
+            q={t[0]:n for n,t in enumerate(it)};A0=it[q[f'h{j}muw0']];N=it[q[f'h{j}muw1']];K=0 if j==0 else 0
+            H=N[1].height;W=N[1].width+60;ox=W/2
+            def on(t,fl=False):
+                c=Image.new('RGBA',(W,H+8));c.paste(t[1],(round(ox-t[2]),H+4-t[1].height));return np.asarray(c.transpose(Image.FLIP_LEFT_RIGHT) if fl else c).astype(float)
+            a,b=on(N),on(A0,True);yy,xx=np.mgrid[0:H+8,0:W];d=np.abs(xx-ox)/H;m=np.clip((d-(.125 if j==0 else .15))/.02,0,1)*(yy<H*.72)*(yy>H*.33)
+            it[q[f'h{j}muw2']]=(f'h{j}muw2',img(a*(1-m[...,None])+b*m[...,None]),ox,H+4,PH)
+        B=grid(f'b{j}{g}',4,3)
+        if B:                                             # 전투 자세: 얼굴 크기를 재서 키를 맞춘다
+            import cv2
+            def flat(a):
+                a=np.asarray(a).astype('float32');al=a[...,3:]/255;return (a[...,:3]*al+np.array([120,150,100],'float32')*(1-al)).astype('uint8')
+            P={t[0]:t for t in it};ks=[];hx={}
+            for r in range(3):
+                _,wi,wx,wh,_=P[f"h{j}{g}{'dsu'[r]}w1"];F=flat(wi);hh=int(wh*.25);x0=max(0,int(wx-wh*.13));hd=F[int(wh*.02):hh,x0:int(wx+wh*.13)]
+                for c in range(4):
+                    best=(-1,)
+                    raw=B[(r,c)][0];k0=PH*58/B[(1,3)][0].shape[0]
+                    for z in np.arange(.8,1.36,.03):
+                        f=cv2.copyMakeBorder(flat(small(img(raw),k0*z)),8,8,30,30,cv2.BORDER_CONSTANT,value=(120,150,100));m=cv2.matchTemplate(f[:int(f.shape[0]*.62)],hd,cv2.TM_CCOEFF_NORMED);_,v,_,p=cv2.minMaxLoc(m)
+                        if v>best[0]:best=(v,k0*z,(p[0]-30+wx-x0)/(k0*z))
+                    ks.append((best[0],best[1]));hx[(r,c)]=best[2]
+            ks.sort(reverse=True);k=float(np.median([q[1] for q in ks[:7]]));print('전투',j,g,round(k/(PH*58/B[(1,3)][0].shape[0]),2),[round(q[0],2) for q in ks[:7:3]],[round(q[1]/k,2) for q in ks])
+            for (r,c),(a,_) in B.items():
+                im=small(img(a),k);t=feet(a);h_=hx[(r,c)];w_=.7 if r!=1 else .35
+                if abs(h_-t)>a.shape[0]*.3:h_=t
+                it.append((f"h{j}{g}{'dsu'[r]}b{c}",im,(h_*w_+t*(1-w_))*k,im.height,PH))
         sheet(f'h{j}{g}',it,1400,88)
 if PART=='folk':
     # 마을 사람
@@ -64,7 +98,7 @@ if PART=='folk':
         for i in range(4):
             r,c=i//2,(i%2)*3;H=S[(r,c)][0].shape[0];k=PH*57*VS[f'npc{n}'][i]/H
             for d in range(3):
-                a=S[(r,c+d)][0];im=small(img(a),k);it.append((f"v{N}{'dsu'[d]}",im,feet(a)*k,im.height,PH))
+                a=S[(r,c+d)][0];a=spill(a,n*4+i) if n==0 else a;im=small(img(a),k);it.append((f"v{N}{'dsu'[d]}",im,feet(a)*k,im.height,PH))
             N+=1
         W=grid(f'g{n}',6,4)
         for i in range(4):
