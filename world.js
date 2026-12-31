@@ -11,35 +11,50 @@ const treeSet=[['pine','pine','maple'],['snowy','snowy','dead'],['leaf','bamboo'
 function tree(m,r,ni,tx,ty){const k=pick(r,treeSet[ni]),v=r()*3|0;m.b[ty*m.w+tx]=1;obj(m,'T'+k+v,()=>TREE[k](v),tx*T+12+(r()*8-4|0),ty*T+20,{sh:14})}
 const wp=c=>{const N=NATIONS[CASTLES[c].ni];return{g:N.g,p:N.p,wall:N.wall}};
 
-function makeTown(c){const C_=CASTLES[c],ni=C_.ni,r=rng(c*5501+3),W=100,H=96,m=newMap('town',W,H,c+11,wp(c),0),cx=50;Object.assign(m,{c,name:C_.name,safe:1,spin:[]});const N=NATIONS[ni],B=buildings(c),port=C_.port,EX=port?83:W-3;
- // 물: 큰 냇가와 가로지르는 개울
- const sx=y=>25+Math.round(2.6*Math.sin(y/9+c)),by=x=>53+Math.round(1.7*Math.sin(x/7+c));for(let y=2;y<H-3;y++)fillR(m,sx(y),y,3,1,2);for(let x=sx(53);x<EX;x++)fillR(m,x,by(x),1,2,2);fillR(m,67,25,11,6,2);if(port)fillR(m,84,3,16,H-6,2);
- const wet=m.g.slice(),road=(x,y,w,h,k,v)=>{let a=1e9,b=1e9,p=-1,q=-1;for(let j=y;j<y+h;j++)for(let i=x;i<x+w;i++){const t=j*W+i;if(wet[t]===2){a=Math.min(a,i);p=Math.max(p,i);b=Math.min(b,j);q=Math.max(q,j)}if(m.g[t]!==6)m.g[t]=k}if(p>=0){const bw=v?w:p-a+3,bh=v?q-b+3:h,X=v?x:a-1,Y=v?b-1:y,id=bw*100+bh;obj(m,'br'+id+(v?'v':''),()=>PROP.bridge(id,v),(X+bw/2)*T,(Y+bh)*T+6,{flat:1})}};
+// 성: 168 x 150칸. 북쪽 궁, 가운데 저잣거리, 동북 호수, 동쪽 논, 서남쪽 옛 무덤 숲
+function makeTown(c){const C_=CASTLES[c],ni=C_.ni,r=rng(c*5501+3),W=168,H=150,m=newMap('town',W,H,c+11,wp(c),0),cx=84;Object.assign(m,{c,name:C_.name,safe:1,spin:[]});const B=buildings(c),port=C_.port,EX=port?149:W-3,RX=port?148:W-6;
+ const sx=y=>44+Math.round(2.6*Math.sin(y/9+c)),s2=y=>126+Math.round(1.8*Math.sin(y/8+c*2)),by=x=>90+Math.round(1.7*Math.sin(x/7+c));
+ for(let y=2;y<H-3;y++){fillR(m,sx(y),y,4,1,2);if(y>38)fillR(m,s2(y),y,2,1,2)}for(let x=sx(90);x<EX;x++)fillR(m,x,by(x),1,2,2);
+ for(let y=27;y<47;y++)for(let x=99;x<127;x++)if(((x-113)/12.5)**2+((y-37)/8)**2+(vn(x/4,y/4,c+9)-.5)*.35<1)m.g[y*W+x]=2;fillR(m,s2(39)-6,38,8,3,2);
+ if(port)fillR(m,150,3,18,H-6,2);
+ const wet=m.g.slice(),road=(x,y,w,h,k,v)=>{for(let j=y;j<y+h;j++)for(let i=x;i<x+w;i++)if(m.g[j*W+i]!==6)m.g[j*W+i]=k;const N=v?h:w;let a=-1;for(let q=0;q<=N;q++){let hit=false;if(q<N)for(let p=0;p<(v?w:h);p++)if(wet[v?(y+q)*W+x+p:(y+p)*W+x+q]===2)hit=true;if(hit){if(a<0)a=q}else if(a>=0){const l=q-a+2,bw=v?w:l,bh=v?l:h,X=v?x:x+a-1,Y=v?y+a-1:y,id=bw*100+bh;obj(m,'br'+id+(v?'v':''),()=>PROP.bridge(id,v),(X+bw/2)*T,(Y+bh)*T+6,{flat:1});a=-1}}};
  fillR(m,0,0,W,3,3);fillR(m,0,0,2,H,3);fillR(m,W-2,0,2,H,3);fillR(m,0,H-3,W,3,3);
- const RX=port?82:W-5;for(const x of[12,38,62,80])for(const[y,h]of[[22,68]])road(x,y,2,h,1,1);for(const[y,h]of[[22,2],[88,2]])road(5,y,RX-5,h,1);for(const y of[38,66])road(5,y,RX-5,3,1);road(cx-2,17,4,H-17,6,1);fillR(m,cx-8,36,16,8,6);fillR(m,cx-7,16,14,4,6);
+ const LANES=[12,32,56,72,98,112,136,152].filter(x=>!port||x<148),CROSS=[24,50,76,104,130];
+ for(const x of LANES)if(x!==112)road(x,24,2,117,1,1);else road(x,50,2,91,1,1);for(const y of CROSS)road(6,y,RX-6,y===76?4:3,1);road(8,140,RX-10,2,1);road(cx-2,17,4,H-17,6,1);fillR(m,cx-14,70,28,14,6);fillR(m,cx-9,16,18,5,6);
  obj(m,'gate'+ni,()=>gate(ni),cx*T,H*T-2,{sh:0});fillR(m,cx-3,H-5,6,5,6);blockR(m,cx-3,H-4,2,4);blockR(m,cx+1,H-4,2,4);m.exits.push({x:cx-1,y:H-2,w:2,h:2,to:{k:'field',c},label:'성문 밖'});m.spawn=[cx*T,(H-6)*T];
- // 집 자리
- const slots=[],mill=[33,62];for(const x of[7,18,33,44,56,68,75,87,94])for(const y of[29,36,47,62,75,85]){if(x>66&&x<78&&y===29)continue;if(port&&x>76)continue;if(x===33&&y===62)continue;if(y===62&&x>40&&x<60&&0)continue;slots.push([x,y,Math.abs(x-cx)+Math.abs(y-44)*.8+r()*13])}slots.sort((a,b)=>a[2]-b[2]);
- const place=(b,x,y)=>{b.x=x;b.y=y;blockR(m,x-2,y-2,5,2);m.b[(y-1)*W+x]=0;const lanes=[12.5,38.5,cx-.5,62.5].concat([80.5]).filter(l=>(l<25)===(x<25)),l=lanes.reduce((p,q)=>Math.abs(q-x)<Math.abs(p-x)?q:p);for(let i=Math.min(x,l|0);i<=Math.max(x,l|0);i++)for(const q of[y,y+1])if(m.g[q*W+i]===0)m.g[q*W+i]=1;const v=b.h%4,home=b.kind==='home';if(home&&b.thatch)obj(m,'TH'+v,()=>thatch(v),x*T+12,y*T+4,{sh:0,smoke:[20,60]});else{const sk=home?'plain':b.kind;obj(m,'H'+ni+sk+(v&1),()=>house(ni,sk,v),x*T+12,y*T+4,{sh:0,smoke:b.kind==='smith'?[-45,58]:0})}m.exits.push({x,y:y-1,w:1,h:1,to:{k:'room',c,h:b.h},label:home?'':PLACE[b.kind][0],kind:b.kind,bld:1})};
+ // 길에서 문 앞까지 이어 준다
+ const seg=x=>x<44?0:x<126?1:2,link=(x,y)=>{const l=LANES.concat([cx-.5]).filter(l=>seg(l)===seg(x)&&(l!==112||y>49)).reduce((p,q)=>Math.abs(q-x)<Math.abs(p-x)?q:p);for(let i=Math.min(x,l|0);i<=Math.max(x,l|0);i++)for(const q of[y,y+1])if(m.g[q*W+i]===0)m.g[q*W+i]=1};
+ const slots=[],mills=[[52,57],[52,118]],TOMB=[18,121],HOLE=[53,101],RUIN=[118,121];
+ for(const x of[7,18,26,38,62,67,77,91,104,118,132,142,147,158])for(const y of[31,38,45,58,65,83,99,112,119,126,137]){if(x>98&&x<124&&y<50)continue;if(x<30&&y>108&&y<130)continue;if(x>128&&y>54&&y<70)continue;if(port&&x>142)continue;if(x===118&&y===119||x===132&&y<40)continue;if((x===77||x===91)&&y===83)continue;slots.push([x,y,Math.abs(x-cx)*.9+Math.abs(y-76)*.7+r()*26])}
+ slots.sort((a,b)=>a[2]-b[2]);
+ const place=(b,x,y)=>{b.x=x;b.y=y;blockR(m,x-2,y-2,5,2);m.b[(y-1)*W+x]=0;link(x,y);const v=b.h%4,home=b.kind==='home';if(home&&b.thatch)obj(m,'TH'+v,()=>thatch(v),x*T+12,y*T+4,{sh:0,smoke:[20,60]});else{const sk=home?'plain':b.kind;obj(m,'H'+ni+sk+(v&1),()=>house(ni,sk,v),x*T+12,y*T+4,{sh:0,smoke:b.kind==='smith'?[-45,58]:0})}m.exits.push({x,y:y-1,w:1,h:1,to:{k:'room',c,h:b.h},label:home?'':PLACE[b.kind][0],kind:b.kind,bld:1})};
  obj(m,'pal'+ni,()=>house(ni,'lord',0),cx*T,16*T+6,{sh:0});blockR(m,cx-4,10,8,6);blockR(m,cx-1,15,2,1,0);Object.assign(B[0],{x:cx-1,y:16});m.exits.push({x:cx-1,y:15,w:2,h:1,to:{k:'room',c,h:0},label:'궁',kind:'lord',bld:1});
- let s=0;const homes=B.filter(b=>b.kind==='home');homes[0].thatch=true;place(homes[0],...mill);m.spin.push({x:(sx(61)+3)*T+4,y:61*T+8});B.slice(1).forEach(b=>{if(b!==homes[0]&&slots[s])place(b,...slots[s++])});m.blds=B;
- // 담장
- for(const x of[-13,-11,-9,-7,5,7,9,11]){const X=cx+x;if(m.g[20*W+X]===0){blockR(m,X,20,2,1);obj(m,'dam',()=>PROP.dam(),(X+1)*T,21*T,{sh:0})}}
- // 연못과 정자
- obj(m,'jj'+ni,()=>PROP.jeongja(ni),72*T,26*T+4,{sh:0});blockR(m,70,23,5,3);for(let i=0;i<6;i++)obj(m,'lot'+i%2,()=>PROP.lotus(i%2),(68.6+i*1.7)*T,(28+r()*2)*T,{flat:1});
+ // 성 안 던전 들머리 셋
+ [[HOLE,'sewer'],[RUIN,'ruin'],[TOMB,'tomb']].forEach(([[x,y],k],q)=>{const D=dungeon(c,3+q);fillR(m,x-3,y-1,7,3,1);blockR(m,x-2,y-2,5,2);m.b[(y-1)*W+x]=0;link(x,y);obj(m,k,()=>PROP[k](),x*T+12,y*T+4,{sh:0});m.exits.push({x,y:y-1,w:1,h:1,to:{k:'dun',c,d:3+q,f:0},label:D.name,lv:D.lv,d:3+q})});
+ let s=0;const homes=B.filter(b=>b.kind==='home');mills.forEach(([x,y],i)=>{homes[i].thatch=true;place(homes[i],x+2,y);m.spin.push({x:(sx(y-1)+4)*T+6,y:(y-1)*T+8})});B.slice(1).forEach(b=>{if(!homes.slice(0,2).includes(b)&&slots[s])place(b,...slots[s++])});m.blds=B;
+ for(let x=-27;x<27;x+=2)if(Math.abs(x+1)>5){const X=cx+x;if(m.g[22*W+X]===0&&m.g[22*W+X+1]===0){blockR(m,X,22,2,1);obj(m,'dam',()=>PROP.dam(),(X+1)*T,23*T,{sh:0})}}
+ // 호수의 정자와 연꽃
+ fillR(m,109,33,8,4,0);obj(m,'jj'+ni,()=>PROP.jeongja(ni),113*T,37*T,{sh:0});blockR(m,111,34,5,3);road(98,35,12,2,1);for(let i=0;i<14;i++)obj(m,'lot'+i%2,()=>PROP.lotus(i%2),(103+r()*19)*T,(40+r()*3.4)*T,{flat:1});
  const free=(x,y,w=1,h=1)=>{for(let j=y;j<y+h;j++)for(let i=x;i<x+w;i++)if(m.g[j*W+i]!==0||m.b[j*W+i])return false;return true},pr=(k,x,y,v=0,o={})=>{m.b[y*W+x]=1;obj(m,k+v,()=>PROP[k](v),x*T+12,y*T+20,{sh:12,...o})};
- for(const y of[24,31,46,58,72,82])for(const x of[cx-3,cx+2])pr('lamp',x,y);pr('totem',cx-4,H-7);pr('totem',cx+3,H-7);pr('flag',cx-6,18,ni);pr('flag',cx+5,18,ni);pr('well',cx-6,41);pr('pagoda',cx+6,42);
- for(const[x,y,v]of[[cx-7,38,0],[cx+6,38,1],[35,69,2],[66,69,0]]){pr('stall',x,y,v);blockR(m,x-1,y,3,1)}
- const gt=[[59,70],[58,79],[42,70],[42,80],[8,55]].find(([x,y])=>free(x-1,y,3,2))||[59,71];blockR(m,gt[0]-1,gt[1],3,1);obj(m,'godtree',()=>PROP.godtree(),gt[0]*T+12,gt[1]*T+22,{sh:30});
- // 냇가 나무, 텃밭, 살림
- for(let y=6;y<H-6;y+=5)for(const q of[sx(y)-2,sx(y)+4])if(free(q,y))tree(m,r,ni===1?3:3,q,y);
- for(let i=0,n=0;i<500&&n<34;i++){const x=4+(r()*(EX-9)|0),y=21+(r()*66|0),k=n<14?0:n<22?1:n<29?2:3;if(!free(x-1,y-1,k?3:5,k?3:4))continue;n++;if(!k){const v=n%3;obj(m,'gar'+v,()=>PROP.garden(v),(x+1.5)*T,(y+2)*T,{flat:1});blockR(m,x,y,3,2)}else pr(['','hay','pots','rock'][k],x,y,k===3?n%3:0)}
- const folk=B.length&&townFolk(c),fo=folk.filter(f=>f.k==='folk'),fp=[[cx-4,42],[cx+4,44],[39,69],[63,41],[cx-3,80]];fo.forEach((f,i)=>{f.x=fp[i][0]*T+12;f.y=fp[i][1]*T+14});m.npcs=fo;
- if(port){fillR(m,80,65,5,4,1);obj(m,'dock',()=>PROP.dock(),85*T+12,68*T,{flat:1});obj(m,'boat0',()=>boat('s',0),90*T,68*T,{sh:0});const f=folk.find(f=>f.k==='sail');f.x=83*T+12;f.y=65*T+14;m.npcs.push(f)}
+ // 논과 밭
+ for(let y=55;y<72;y+=4)for(let x=131;x<(port?147:164);x+=5)if(free(x,y,4,3)){fillR(m,x,y,4,3,2);for(const[a,b]of[[.9,1.2],[2.1,1.2],[3.2,1.2],[.9,2.4],[2.1,2.4],[3.2,2.4]])obj(m,'rice',()=>PROP.rice(),(x+a)*T,(y+b)*T,{flat:1})}
+ for(const y of[24,32,42,54,64,88,98,110,122,134])for(const x of[cx-3,cx+2])pr('lamp',x,y);pr('totem',cx-4,H-7);pr('totem',cx+3,H-7);for(const x of[-7,-5,4,6])pr('flag',cx+x,18,ni);pr('well',cx-8,80);pr('well',32+4,133);pr('pagoda',cx+9,80);pr('pagoda',24,114);
+ for(const[x,y]of[[-12,73],[-7,73],[6,73],[11,73],[-12,82],[11,82]]){pr('stall',cx+x,y,(x+y+c)%3<0?0:(x+30+y+c)%3);blockR(m,cx+x-1,y,3,1)}
+ for(const[x,y]of[[62,109],[8,96],[91,109],[104,136],[20,100]])if(free(x-1,y,3,2)){blockR(m,x-1,y,3,1);obj(m,'godtree',()=>PROP.godtree(),x*T+12,y*T+22,{sh:30});break}
+ for(let i=0,n=0;i<60&&n<11;i++){const x=6+(r()*23|0),y=109+(r()*18|0);if(free(x-1,y-1,3,3)){pr('mound',x,y,0,{sh:0});blockR(m,x-1,y,3,1);n++}}
+ for(let y=6;y<H-6;y+=5)for(const q of[sx(y)-2,sx(y)+5,s2(y)-2,s2(y)+3])if(free(q,y))tree(m,r,3,q,y);
+ for(let i=0,n=0;i<1400&&n<92;i++){const x=4+(r()*(EX-9)|0),y=25+(r()*118|0),k=n<36?0:n<58?1:n<78?2:3;if(!free(x-1,y-1,k?3:5,k?3:4))continue;n++;if(!k){const v=n%3;obj(m,'gar'+v,()=>PROP.garden(v),(x+1.5)*T,(y+2)*T,{flat:1});blockR(m,x,y,3,2)}else pr(['','hay','pots','rock'][k],x,y,k===3?n%3:0)}
+ // 일을 맡기는 사람: 앞 다섯은 저잣거리 둘레, 나머지는 성 곳곳
+ const folk=townFolk(c),fo=folk.filter(f=>f.k==='folk'),pts=[];m.npcs=fo;const doorway=(x,y)=>m.exits.some(e=>Math.abs(e.x-x)<3&&y>=e.y&&y<e.y+4);
+ fo.forEach((f,i)=>{for(let k=0;k<900;k++){const nr=i<5,x=nr?cx-22+(r()*44|0):8+(r()*(RX-14)|0),y=nr?62+(r()*32|0):26+(r()*114|0),q=y*W+x;if(m.g[q]!==1&&m.g[q]!==6||m.b[q]||wet[q]===2||wet[q+W]===2||wet[q-W]===2||doorway(x,y)||Math.abs(x-cx)<3||pts.some(p=>Math.hypot(p[0]-x,p[1]-y)<(k>600?4:nr?9:15)))continue;let o=0;for(let a=-1;a<2;a++)for(let b=-1;b<2;b++)if(!pass(m,x+a,y+b))o++;if(o)continue;pts.push([x,y]);f.x=x*T+12;f.y=y*T+14;return}f.x=(cx+3)*T+12;f.y=(86+i*2)*T});
+ if(port){fillR(m,146,74,5,6,1);obj(m,'dock',()=>PROP.dock(),151*T+12,78*T,{flat:1});obj(m,'boat0',()=>boat('s',0),156*T,78*T,{sh:0});const f=folk.find(f=>f.k==='sail');f.x=149*T+12;f.y=74*T+14;m.npcs.push(f)}
  for(const f of m.npcs)m.b[(f.y/T|0)*W+(f.x/T|0)]=1;
- const front=(x,y)=>B.some(b=>b.x!=null&&Math.abs(x-b.x)<4&&y>=b.y&&y<b.y+5);for(let i=0;i<1500;i++){const x=2+(r()*(EX-4)|0),y=4+(r()*(H-9)|0);if(free(x,y)&&!front(x,y)&&Math.abs(x-cx)>4&&vn(x/6,y/6,c+5)>.42)tree(m,r,ni,x,y)}
- m.amb=[];for(let i=0;i<30;i++)for(let k=0;k<40;k++){const x=5+(r()*(EX-9)|0),y=20+(r()*68|0),q=y*W+x;if(m.g[q]===2||m.b[q]||i<16&&m.g[q]===0)continue;const t=i<16?'man':i<24?(i&1?'hen':'hen2'):i&1?'dog':'dog2';m.amb.push({amb:t,x:x*T+12,y:y*T+12,fl:1,w:0,vx:0,vy:0,nx:r()*3,look:{k:'folk',look:r()*1e6|0},id:'w'+c+'_'+i,say:0});break}
- return m}
+ const near_=new Uint8Array(W*H);for(const e of m.exits)for(let y=e.y-1;y<e.y+6;y++)for(let x=e.x-4;x<e.x+5;x++)if(x>=0&&y>=0&&x<W&&y<H)near_[y*W+x]=1;
+ for(let i=0;i<5200;i++){const x=2+(r()*(EX-4)|0),y=4+(r()*(H-9)|0),wood=x<30&&y>106&&y<130;if(free(x,y)&&!near_[y*W+x]&&Math.abs(x-cx)>4&&vn(x/6,y/6,c+5)>(wood?.3:.56))tree(m,r,ni,x,y)}
+ m.amb=[];for(let i=0;i<64;i++)for(let k=0;k<40;k++){const x=5+(r()*(EX-9)|0),y=i<22?62+(r()*34|0):24+(r()*118|0),q=y*W+x;if(m.g[q]===2||m.b[q]||i<44&&m.g[q]===0)continue;const t=i<44?'man':i<56?(i&1?'hen':'hen2'):i&1?'dog':'dog2';m.amb.push({amb:t,x:x*T+12,y:y*T+12,fl:1,w:0,vx:0,vy:0,nx:r()*3,look:{k:'folk',look:r()*1e6|0},id:'w'+(i%24),say:0});break}
+ m.amb.forEach(a=>{a.look.look=(parseInt(a.id.slice(1))+1)*7919+c});return m}
+// 성 안에서 찾을 것과 달아난 닭
+function townProps(m,Q,mask){m.finds=[];m.amb=(m.amb||[]).filter(a=>!a.q);if(m.k!=='town')return;for(const id in Q){const q=quest(+id);if(q.c!==m.c||(q.t!=='find'&&q.t!=='catch')||Q[id]>=q.n)continue;const r=rng(q.id*37+1),D=m.reach||(m.reach=flow(m,m.spawn[0]/T|0,m.spawn[1]/T|0));for(let i=0;i<q.n;i++){let x,y,k=0;do{x=6+(r()*(m.w-14)|0);y=26+(r()*112|0)}while((D[y*m.w+x]<0||m.g[y*m.w+x]===2||m.exits.some(e=>Math.abs(e.x-x)<3&&Math.abs(e.y-y)<3))&&k++<400);if((mask[id]||0)>>i&1)continue;if(q.t==='find')m.finds.push({id:+id,i,x:x*T+12,y:y*T+14,n:q.it});else m.amb.push({amb:'hen',q:+id,i,x:x*T+12,y:y*T+12,fl:1,w:0,vx:0,vy:0,nx:0,id:'q',say:0})}}}
 function makeRoom(c,h){const B=buildings(c)[h],K=PLACE[B.kind],W=15,H=12,m=newMap('room',W,H,c*31+h,{g:'#8fae62',p:'#d9c391',wall:'#8d8478',f:K[1]},5);Object.assign(m,{c,hid:h,kind:B.kind,name:CASTLES[c].name+' '+K[0],safe:1,rug:K[2],stone:/smith|shrine|rise/.test(B.kind),amb:[],indoor:1});fillR(m,0,0,W,3,3);fillR(m,0,0,1,H,3);fillR(m,W-1,0,1,H,3);fillR(m,0,H-1,W,1,3);fillR(m,7,H-1,1,1,5);
  m.exits.push({x:7,y:H-1,w:1,h:1,to:{k:'town',c,door:h},label:'나가기'});m.spawn=[7.5*T,(H-2)*T+4];const set=ROOMSET[B.kind];for(const[k,x,y]of set){const v=k==='flag'?CASTLES[c].ni:k==='crystal'?'#a98be0':0,q=PROP[k](k==='crystal'?0:v,k==='crystal'?v:undefined),w=Math.max(1,Math.round(q.uw/T-.4)),X=Math.round(x-w/2);blockR(m,X,Math.round(y)-1,w,1);obj(m,'R'+k+v,()=>k==='crystal'?PROP.crystal(0,v):PROP[k](v),(X+w/2)*T,Math.round(y)*T,{sh:0,glow:/forge|lamp|stove/.test(k)?'#ffcf5a':0})}
  const n=B.npc;n.x=7*T+12;n.y=(B.kind==='lord'?5.8:/altar|screen/.test(set.map(s=>s[0]))?5.6:4.6)*T;m.npcs=[n];m.b[(n.y/T|0)*W+7]=1;return m}
@@ -58,12 +73,12 @@ function makeField(c){const C_=CASTLES[c],ni=C_.ni,N=NATIONS[ni],r=rng(c*9103+7)
  for(let x=0;x<W;x++)for(const y of[0,H-1])m.b[y*W+x]=y===0&&m.g[x]===3?0:1;for(let y=0;y<H;y++)for(const x of[0,W-1])if(!m.exits.some(e=>x>=e.x&&x<e.x+e.w&&y>=e.y&&y<e.y+e.h))m.b[y*W+x]=1;
  m.sp=fieldSp(c);m.lv=C_.lv;m.max=26;return m}
 
-function makeDun(c,d,f){const D=dungeon(c,d),r=rng(D.i*1009+f*71+1),W=52,H=52,th=D.th,m=newMap('dun',W,H,D.i*7+f,{g:th[1],p:th[2],f:th[2],wall:th[1],w:th[0]==='용암굴'?'#f0783a':'#4a8aa5'},3);Object.assign(m,{c,d,f,D,name:D.name+' '+(f+1)+'층',lv:D.lv+f,sp:D.sp,dry:1,dark:.62,floor:/무덤|사당|절터|병영|폐광/.test(th[0])});m.moss=/숲|대숲|버섯|사당/.test(th[0]);
+function makeDun(c,d,f){const D=dungeon(c,d),r=rng(D.i*1009+f*71+1),W=52,H=52,th=D.th,m=newMap('dun',W,H,D.i*7+f,{g:th[1],p:th[2],f:th[2],wall:th[1],w:th[0]==='용암굴'?'#f0783a':'#4a8aa5'},3);Object.assign(m,{c,d,f,D,name:D.name+' '+(f+1)+'층',lv:D.lv+f,sp:D.sp,dry:1,dark:.62,floor:/무덤|사당|절터|병영|폐광|감옥|수로|곳간|통로/.test(th[0])});m.moss=/숲|대숲|버섯|사당/.test(th[0]);
  const R=[];for(let i=0;i<60&&R.length<10;i++){const w=6+(r()*6|0),h=6+(r()*5|0),x=3+(r()*(W-w-6)|0),y=4+(r()*(H-h-7)|0);if(R.some(q=>x<q.x+q.w+2&&x+w+2>q.x&&y<q.y+q.h+3&&y+h+3>q.y))continue;R.push({x,y,w,h,cx:x+(w>>1),cy:y+(h>>1)})}
  R.forEach((q,i)=>{fillR(m,q.x,q.y,q.w,q.h,5);if(i){const o=R.slice(0,i).sort((a,b)=>Math.hypot(a.cx-q.cx,a.cy-q.cy)-Math.hypot(b.cx-q.cx,b.cy-q.cy))[0];carve(m,r,q.cx,q.cy,o.cx,o.cy,5,3)}});
  const s=R[0],far=R.slice(1).sort((a,b)=>Math.hypot(b.cx-s.cx,b.cy-s.cy)-Math.hypot(a.cx-s.cx,a.cy-s.cy)),e=far[0];
  R.forEach((q,i)=>{if(i&&q!==e&&r()<.4)for(let j=0;j<5;j++){const x=q.x+1+(r()*(q.w-3)|0),y=q.y+1+(r()*(q.h-3)|0);if(Math.abs(x-q.cx)>1&&Math.abs(y-q.cy)>1)fillR(m,x,y,2,1,2)}for(const[x,y]of[[q.x,q.y+1],[q.x+q.w-1,q.y+1],[q.x,q.y+q.h-1],[q.x+q.w-1,q.y+q.h-1]]){if(G_(m,x,y)!==5||[[1,0],[-1,0],[0,1],[0,-1]].filter(([a,b])=>G_(m,x+a,y+b)===3).length<2)continue;const t=r();m.b[y*W+x]=1;if(t<.4)obj(m,'pil'+th[1],()=>PROP.pillar(0,th[2]),x*T+12,y*T+20,{sh:9});else if(t<.75)obj(m,'cry'+th[3],()=>PROP.crystal(0,th[3]),x*T+12,y*T+20,{sh:9,glow:th[3]});else obj(m,'lamp0',()=>PROP.lamp(),x*T+12,y*T+20,{sh:9,glow:'#ffcf5a'})}});
- obj(m,'st1',()=>PROP.stairs(1),s.cx*T+12,s.cy*T+17,{flat:1,glow:'#fff2c8'});m.exits.push({x:s.cx,y:s.cy,w:1,h:1,to:f?{k:'dun',c,d,f:f-1,back:1}:{k:'field',c,d},label:f?'위층':'밖으로'});m.spawn=[s.cx*T+12,(s.cy+2)*T];
+ obj(m,'st1',()=>PROP.stairs(1),s.cx*T+12,s.cy*T+17,{flat:1,glow:'#fff2c8'});m.exits.push({x:s.cx,y:s.cy,w:1,h:1,to:f?{k:'dun',c,d,f:f-1,back:1}:{k:d>2?'town':'field',c,d},label:f?'위층':'밖으로'});m.spawn=[s.cx*T+12,(s.cy+2)*T];
  m.chests=[];R.forEach((q,i)=>{if(!i||q===e||r()>.38||m.chests.length>2)return;const x=q.x+(q.w>>1),y=q.y;if(G_(m,x,y-1)!==3||m.b[y*W+x])return;m.b[y*W+x]=1;const o={key:'chest0',f:()=>PROP.chest(0),x:x*T+12,y:y*T+20,sh:11,glow:'#ffcf5a'};m.objs.push(o);m.chests.push(o)});
  m.last=f===D.floors-1;m.end=[e.cx*T+12,e.cy*T+12];if(!m.last){obj(m,'st0',()=>PROP.stairs(0),e.cx*T+12,e.cy*T+17,{flat:1,glow:th[3]});m.exits.push({x:e.cx,y:e.cy,w:1,h:1,to:{k:'dun',c,d,f:f+1},label:'아래층'})}m.back=[e.cx*T+12,(e.cy+2)*T];m.max=20;return m}
 
