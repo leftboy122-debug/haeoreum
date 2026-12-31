@@ -2,7 +2,11 @@
 
 옛 한국 다섯 나라를 배경으로 한 오리지널 2D 액션 RPG입니다. 설치나 빌드 없이 브라우저에서 돌아갑니다.
 
-## 실행
+## 하기
+
+GitHub Pages를 켜면 https://leftboy122-debug.github.io/haeoreum/ 에서 열립니다. 아이폰은 사파리에서 공유, "홈 화면에 추가"를 누르면 앱처럼 쓸 수 있습니다.
+
+## 내 컴퓨터에서 실행
 
 ```bash
 python3 -m http.server 8000
