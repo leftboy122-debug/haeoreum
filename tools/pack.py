@@ -58,6 +58,7 @@ if PART=='folk':
     # 마을 사람
     it=[];N=0;SM={2*2+0:.72,3*0+99:1}
     VS={'npc0':[1,.96,.97,.92],'npc1':[1,1.05,.96,.97],'npc2':[.98,.98,1,.97],'npc3':[.7,.66,1.02,.9],'npc4':[1.06,1,.96,.96],'npc5':[1.06,1,.98,.95]}
+    FW=grid('walk2',6,4) if find('walk2') else {};FN=[5,6,7,8,9,10,11,14,15,16,20,22]
     for n in range(6):
         S=grid(f'npc{n}',6,2)
         for i in range(4):
@@ -70,20 +71,54 @@ if PART=='folk':
             base=[S[(i//2,(i%2)*3+d)][0].shape[0]*PH*57*VS[f'npc{n}'][i]/S[(i//2,(i%2)*3)][0].shape[0] for d in range(3)]
             for c in range(6):
                 if (i,c) not in W:continue
-                a=W[(i,c)][0];d=c//2;k=base[d]/np.median([W[(i,q)][0].shape[0] for q in(d*2,d*2+1) if (i,q) in W]);im=small(img(a),k);it.append((f"v{n*4+i}{'dsu'[d]}{c%2}",im,(torso(a) if d==1 else (torso(a)+feet(a))/2)*k,im.height,PH))
+                a=W[(i,c)][0];d=c//2;k=base[d]/np.median([W[(i,q)][0].shape[0] for q in(d*2,d*2+1) if (i,q) in W]);z=n*4+i
+                if d==0 and len(FW)==24 and z in FN and z not in(9,10,11,15,20):
+                    q=FN.index(z);rw,cl=q//3,q%3*2;a=FW[(rw,cl+c)][0];k=base[0]/np.median([FW[(rw,cl+e)][0].shape[0] for e in(0,1)])
+                im=small(img(a),k);it.append((f"v{n*4+i}{'dsu'[d]}{c%2}",im,(torso(a) if d==1 else (torso(a)+feet(a))/2)*k,im.height,PH))
     sheet('folk',it)
     KD='lord smith cloth herb inn ride master rise gem tavern shrine store school fortune sail home'.split();it=[]
     for v in range(2):
         S=grid(f'shop{v}',8,2);H=np.median([x[0].shape[0] for x in S.values()])
         for (r,c),(a,_) in S.items():
             k=4.2*57/H;im=small(img(a),k);it.append((f's{KD[r*8+c]}{v}',im,feet(a)*k,im.height,4.2))
+    for v in range(2):
+        S=grid(f'shopb{v}',8,2);B=grid(f'shop{v}',8,2)
+        if len(S)!=16:continue
+        H=np.median([x[0].shape[0] for x in B.values()]);R=np.median([S[c][0].shape[0]/B[c][0].shape[0] for c in S])
+        for (r,c),(a,_) in S.items():
+            k=4.2*57/H/R;im=small(img(a),k);it.append((f's{KD[r*8+c]}{v}_1',im,feet(a)*k,im.height,4.2))
     sheet('shop',it)
 if PART=='mobs':
     # 몬스터: 번호 차례. 뒤집을 것은 오른쪽을 보게
+    BASE={};MV={}
+    FLYK={'m5','m7','m17','m19','m27','m35','m44','pet1'}
+    def mass(im):return float((np.asarray(im)[...,3]>90).sum())
+    def mid(im):
+        v=np.where(np.asarray(im)[...,3]>90)[1];return float(np.median(v))
+    def cen(im):                                          # 바닥에서 몸 가운데까지
+        v=np.where(np.asarray(im)[...,3]>90)[0];return im.height-float(np.median(v))
+    for n in range(18):
+        S=grid(f'x{n}',4,3)
+        if len(S)==12:
+            for q in range(3):MV[f'm{n*3+q}']=[S[(q,c)][0] for c in range(4)]
+    order=['m54','m55','m56','m57','m58','pet0','pet1','pet2','pet3','pet4','ahen','ahen2','adog','adog2','ahorse','aox']
+    for n in range(4):
+        S=grid(f'y{n}',4,4)
+        if len(S)==16:
+            for q in range(4):MV[order[n*4+q]]=[S[(q,c)][0] for c in ([0,1,2,3] if n*4+q<8 else [0,1,2] if n*4+q<12 else [0,1,3])]
     FL={(3,0,2)};it=[];big=[];i=0
     def mob(key,a,size,ppu,dst,flip=False):
         if flip:a=a[:,::-1]
-        m=max(a.shape[0],a.shape[1]);k=ppu*size/m;im=small(img(a),k);dst.append((key,im,im.width/2,im.height,ppu))
+        m=max(a.shape[0],a.shape[1]);k=ppu*size/m;im=small(img(a),k);area=mass(im);dst.append((key,im,mid(im),im.height,ppu));BASE[key]=area
+        fr=MV.get(key)
+        if fr:                                            # 동작 그림: 넓이가 같도록 크기를 맞춘다
+            q=np.sqrt(area/np.median([mass(img(f)) for f in fr]));fly=key in FLYK;hy=cen(im) if fly else 0
+            for n,f in enumerate(fr):
+                g=small(img(f),q)
+                if fly:                                   # 나는 것은 몸 가운데 높이를 맞춘다
+                    d=round(hy-cen(g))
+                    if d>0:c=Image.new('RGBA',(g.width,g.height+d));c.paste(g,(0,0));g=c
+                dst.append((f'{key}_{n}',g,mid(g),g.height,ppu))
     Z=[.6,.7,.7,1,.8,.7,.75,.65,1,.8,.9,.95,1,.9,.95,1.1,.95,.6,1,.6,1.05,1.3,1.1,1,.9,1.2,1.35,1,.8,1.25,1,1.2,1.1,1,1.1,.95,1.15,1,1.35,1.4,1.2,1.25,1.5,1.25,1.3,1.15,1.35,1.6,1.45,1.3,1.45,1.4,1.4,1.35,1.35,1.4,1.5,1.4,1.5]
     for n in range(6):
         S=grid(f'mob{n}',3,3)
@@ -96,7 +131,10 @@ if PART=='mobs':
     for n,(k,z) in enumerate([('pet0',36),('pet1',30),('pet2',38)]):mob(k,S[(1,n+1)][0],z,4.5,it)
     for n,(k,z) in enumerate([('pet3',38),('pet4',40),('ahen',19),('ahen2',22)]):mob(k,S[(2,n)][0],z,4.5,it)
     for n,(k,z) in enumerate([('adog',33),('adog2',33),('ahorse',62),('aox',60)]):mob(k,S[(3,n)][0],z,4.5 if z<40 else 3.6,it)
-    sheet('mobs',it);sheet('boss',big)
+    num=lambda t:int(t[0][1:].split('_')[0]) if t[0][0]=='m' else -1
+    for n,(lo,hi) in enumerate([(0,9),(9,18),(18,27),(27,36),(36,45)]):sheet(f'mob{n}',[t for t in it if lo<=num(t)<hi])
+    sheet('ani',[t for t in it if num(t)<0])
+    for n,(lo,hi) in enumerate([(45,48),(48,51),(51,54),(54,59)]):sheet(f'boss{n}',[t for t in big if lo<=num(t)<hi])
 if PART=='gods':
     # 사신수: 어두운 바탕을 걷어 낸다
     def god(n,w):
@@ -134,6 +172,22 @@ if PART=='scene':
         it=[];S=grid('more',3,3)
         for n,(k,w) in enumerate([('bridgeh',150),('bridgev',60),('dock',72),('gar0',62),('gar1',62),('gar2',62),('rice',26),('boatd',62),('mist',46)]):put(it,'p'+k,S[divmod(n,3)][0],uw=w,ppu=3.4)
         sheet('more',it,1100)
+if PART=='fx':
+    it=[]
+    def fit(k,a,w,dst):
+        a=a.copy();H,W=a.shape[:2];yy,xx=np.mgrid[0:H,0:W]
+        if k=='fmeteor':a[...,3]*=np.clip(np.minimum((W-xx)/(W*.3),yy/(H*.3)),0,1)   # 잘린 가장자리를 흐린다
+        if k=='fpillar':a[...,3]*=np.clip(yy/(H*.35),0,1)
+        if k in('fthrust','pjarrow','pjspear'):a[...,3]*=np.clip(xx/(W*.2),0,1) if k=='fthrust' else 1
+        if k=='fbcharm':e=np.hypot((xx-W/2)/(W/2),(yy-H/2)/(H/2));a[...,3]*=np.clip((1-e)/.3,0,1)
+        z=w/max(a.shape[:2]);im=small(img(a),z);dst.append((k,im,im.width/2,im.height,4))
+    S=grid('fx1',4,4)
+    for n,k in enumerate('slash thrust ring star bfire bice bbolt bdark bcharm bwind bsteel flame meteor shards pillar sigil'.split()):fit('f'+k,S[divmod(n,4)][0],{'sigil':300,'ring':300,'slash':280,'thrust':300}.get(k,230),it)
+    S=grid('fx2',4,3)
+    for n,k in enumerate('pjarrow pjspear pjwave pjcharm pjice pjmask pjball pjfire pjblue pjdark fclaw pjsmoke'.split()):fit(k,S[divmod(n,4)][0],240 if k=='fclaw' else 170,it)
+    sheet('fx',it,1400);it=[];S=grid('flora',4,4)
+    for n,k in enumerate('gr0 gr1 gr2 clover fl0 fl1 fl2 fl3 fl4 peb0 peb1 fern leaf mush moss reed'.split()):fit('l'+k,S[divmod(n,4)][0],84,it)
+    sheet('flora',it,512)
 if PART=='icons':
     if find('gear'):
         it=[]
