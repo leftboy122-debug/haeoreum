@@ -126,6 +126,10 @@ if PART=='folk':
         for (r,c),(a,_) in S.items():
             k=4.2*57/H/R;im=small(img(a),k);it.append((f's{KD[r*8+c]}{v}_1',im,feet(a)*k,im.height,4.2))
     sheet('shop',it)
+if PART=='wander':                                         # 나그네(v11)의 뒷모습 걸음
+    it=[];S=grid('v11u',4,1);A0=json.load(open('part_folk.json'))['v11u'];k=A0[4]/S[(0,1)][0].shape[0]
+    for c,key in((0,'v11u0'),(1,'v11u'),(2,'v11u1')):a=S[(0,c)][0];im=small(img(a),k);it.append((key,im,torso(a)*k,im.height,PH))
+    sheet('folk2',it,700)
 if PART=='mobs':
     # 몬스터: 번호 차례. 뒤집을 것은 오른쪽을 보게
     BASE={};MV={}

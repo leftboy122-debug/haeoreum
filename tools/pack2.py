@@ -127,6 +127,33 @@ if want('boss'):
         for q in range(6):a=S[divmod(q,3)][0];z=min(1,720/S[(0,0)][0].shape[0]);im=small(img(a),z);it.append((f'Cfall{q}',im,feet(a)*z,im.height,9))
         sheet('d_fall',it)
     done('boss')
+if want('wild'):                                           # 들짐승과 굴 우두머리 (78~119)
+    Z_=[26,28,36,36,38,42,34,34,42,40,36,42, 46,34,40,38,38,44,44,48,48,30,30,46, 38,40,40,42,54,38,54,38,46,42,52,46, 104,92,100,84,106,112]
+    for n in range(1,15):
+        S=grid(f'n{n}',4,3);it=[]
+        for r in range(3):
+            if (r,0) not in S:continue
+            i0=78+(n-1)*3+r;k=4*Z_[i0-78]/S[(r,0)][0].shape[0]
+            for c in range(4):
+                if (r,c) not in S:print('빠짐',n,r,c);continue
+                im=small(img(S[(r,c)][0]),k);it.append((f'm{i0}_{c}',im,mid(im),im.height,4))
+                if c==0:it.append((f'm{i0}',im,mid(im),im.height,4))
+        if it:sheet(f'd_n{n}',it,2048 if n>12 else 1400,85)
+    done('wild')
+if want('ride'):
+    PA=ROOT+'/art-src/'
+    for v,V in(('m','M'),('d','N')):
+        it=[]
+        for g in 'mf':
+            S=grid(f'ride{g}_{v}',6,3);os.chdir(ROOT+'/art-src');B=grid0('ride'+g,6,3);wb=Image.open(find('ride'+g)).width;os.chdir(D+'/art-src')
+            if not S:continue
+            W0=wb/Image.open(find(f'ride{g}_{v}')).width
+            for j in(0,1,2,5):
+                k=3.4*51/np.median([B[(r,j)][0].shape[0] for r in range(3)])
+                for r,d in enumerate('dsu'):
+                    if (r,j) not in S:print('빠짐',g,v,r,j);continue
+                    a=S[(r,j)][0];b=B[(r,j)][0];k1=k*W0;im=small(img(a),k1);cx=feet(a)*k1-(.13*b.shape[0]*k if d=='s' else 0);it.append((f'R{j}{g}{V}{d}',im,cx,im.height-b.shape[0]*k*.31,3.4))
+        if it:sheet('ride'+V,it,1400,84);done('ride'+V)
 REFC=[('w',0,c)for c in range(4)]+[('k',0,0),('b',0,0),('k',2,0)]+[('w',1,c)for c in range(4)]+[('b',1,0),('b',2,0),('k',1,0)]+[('w',2,c)for c in range(4)]+[('k',1,1),('k',1,2),('k',1,3)]+[('a',r,c)for r in range(3)for c in range(4)]
 ZS=json.load(open(ROOT+'/art-src/ref/scale.json'))
 for jg in[a+b for a in'0125'for b in'mf']:

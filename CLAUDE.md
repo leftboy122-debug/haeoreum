@@ -69,9 +69,9 @@ python3 tools/pack.py merge
 - 이야기는 `dawn/data.js`의 `STORY` 24장이다. 1~18장은 신화 시대, 19~24장은 기원전 109~108년 한나라와의 싸움이다. `L`은 굴의 레벨, `boss`는 우두머리, `k`는 특별한 싸움(`kingAct`). 장면은 `dawn/scene.js`의 `SCENES`.
 - 새벽지기 길동무는 `MATE0`~`NIGHT0`장 사이에 따라다닌다 (`game.js`의 `mates`). `NIGHT0`~`NIGHT1`장 사이는 아침이 멈춘 세상이라 어둡고 눈이 쌓인다 (`isNight`).
 - 그림은 GPT 플러스 구독으로 Codex CLI에서 만들었다 (API 요금 없음). 로그인: `codex login --device-auth`, 허용할 주소는 `auth.openai.com`, `chatgpt.com`. 시트는 1448 x 1086, 자홍 바탕으로 받는다. 묶기: `python3 tools/pack2.py 구간...`, 그리고 `merge`.
-- 녹음은 `dawn/voice`에 일부만 있다. 새벽지기와 갓 쓴 상인은 같은 사람이라 `dawn/art-src/ref_merchant.mp3`를 견본으로 준다. 녹음이 없는 줄은 기기 목소리로 읽는다.
+- 녹음은 `dawn/voice`에 모든 줄이 있다. 해설 견본은 `voice/open_6.mp3`. 견본은 2~30초여야 한다. 새벽지기와 갓 쓴 상인은 같은 사람이라 `dawn/art-src/ref_merchant.mp3`를 견본으로 준다. 대사를 고치면 그 줄을 다시 녹음한다.
+- 들짐승은 `SP` 78~113, 굴 우두머리는 114~119이고 땅마다 `LANDSP`에 적는다. 원본은 `n1`~`n14`, 묶기는 `wild`. 말 탄 옷은 `ride`.
 - 검사: `dawn/test/run.sh`. 이야기 전체를 해 보는 것은 `node dawn/test/play.js 0,24`, 장면 모음은 `node dawn/test/scene.js`.
 
 ## 아직 못 한 것
-- 실제 아이폰에서 속도와 메모리를 확인하지 못했다.
-- 나그네(마을 사람 11번)의 뒷모습은 예전 걸음이다.
+- 실제 아이폰에서 속도와 메모리를 확인하지 못했다. 흉내 측정은 `node dawn/test/phone.js 주소`. 땅 조각은 `groundNext`가 미리 그리고, 다 본 이야기 그림은 `dropPics`가 내려놓고, 끊기면 `qTick`이 선명도를 낮춘다.
