@@ -1,7 +1,7 @@
 // 해오름 다섯나라 — 원화 그림. 묶음을 불러와 쓰고, 아직 안 온 그림은 코드로 그린 그림이 대신한다
 const IM={},IMW={},ACV=new Map();let ASK={};
 const artOn=()=>!(typeof S!=='undefined'&&S&&S.art===0);
-const ASKT={},need_=n=>{if(IM[n]||ASK[n])return;ASK[n]=1;ASKT[n]=ASKT[n]||Date.now();const i=new Image;i.onload=()=>{IM[n]=i;artLoaded(n)};i.onerror=()=>setTimeout(()=>{ASK[n]=0},1500);i.src='img/'+n+'.webp'+(window.VER||'')};
+const ASKT={},need_=n=>{if(IM[n]||ASK[n])return;ASK[n]=1;ASKT[n]=ASKT[n]||Date.now();const i=new Image;i.onload=()=>{IM[n]=i;artLoaded(n)};i.onerror=()=>setTimeout(()=>{ASK[n]=0},1500);i.src=(/^f_/.test(n)?'flute/img/':'img/')+n+'.webp'+(window.VER||'')};
 // 받는 중인 그림 자리에는 옛 그림 대신 빈 그림을 둔다. 12초가 지나도 안 오면 그때 코드로 그린 그림을 쓴다
 const BLANK=(()=>{const c=document.createElement('canvas');c.width=c.height=2;c.uw=c.uh=1;c.ax=.5;c.ay=1;c.rig=1;return c})();
 const pendS=n=>!IM[n]&&!(ASKT[n]&&Date.now()-ASKT[n]>12000),pend=k=>{const a=ART[k];return!!a&&pendS(a[0])};
@@ -39,7 +39,7 @@ function walkRig(k0,k1,k2,up,R,i,n){const id=k0+'~'+i+'/'+n;let c=ACV.get(id);if
  g.save();g.translate(W/2,PD+H*top-bob);g.rotate(rl);g.translate(-W/2,-(PD+H*top));g.drawImage(bt,bx,by);g.restore();
  c.uw=W/p;c.uh=(H+PD)/p;c.ax=c.uw/2;c.ay=c.uh;c.rig=1;ACV.set(id,c);return c}
 // 싸울 때인가: 던전과 시련에서는 늘, 들에서는 적이 다가오거나 막 싸웠을 때
-let fightT=0;function inFight(){if(!M||M.k==='town'||M.indoor||M.k==='sea'||P1.boat)return false;if(M.k==='dun'||M.k==='trial')return true;if(P1.atk&&now-P1.atk<3)fightT=now+1.5;else for(const m of mobs)if(!m.dead&&m.ag&&Math.abs(m.x-P1.x)+Math.abs(m.y-P1.y)<190){fightT=now+1.5;break}return fightT>now&&fightT<now+4}
+let fightT=0;function inFight(){if(!M||M.k==='town'||M.indoor||M.k==='sea'||P1.boat)return false;if(M.k==='dun'||M.k==='trial'||M.k==='war')return true;if(P1.atk&&now-P1.atk<3)fightT=now+1.5;else for(const m of mobs)if(!m.dead&&m.ag&&Math.abs(m.x-P1.x)+Math.abs(m.y-P1.y)<190){fightT=now+1.5;break}return fightT>now&&fightT<now+4}
 const heroArt=(j,f)=>'h'+j+(f?'f':'m');
 // 입은 옷에 따른 모습: A 무명옷(초보), '' 직업 옷, D 명품 갑옷, C 승급한 영웅
 const outfit=o=>o.tier?'C':!o.eq||!o.eq[1]||o.eq[1].l<11?'A':o.eq[1].l>=60?'D':'';
@@ -127,6 +127,6 @@ const FLORA=[['gr0',17,26],['gr1',19,26],['gr2',15,20],['clover',17,10],['fl0',1
 function floraAt(x,X,Y,u,v,w){if(!artOn()||!IM.flora||!ART.lgr0)return false;let t=u*FLSUM;for(const[k,s]of FLORA.map(f=>[f,f[2]])){t-=s;if(t<0){const[,sx,sy,sw,sh]=ART['l'+k[0]],W=k[1]*(.8+v*.4),H=W*sh/sw;x.save();x.translate(X,Y);if(w>.5)x.scale(-1,1);x.drawImage(IM.flora,sx,sy,sw,sh,-W/2,-H*.9,W,H);x.restore();break}}return true}
 for(const n of['fx','flora'])need_(n);
 // 들어간 곳에 나올 몬스터 그림을 미리 부른다
-function artWarm(){const keep=new Set;for(const s of M.sp||[])keep.add(ART['m'+s][0]);if(M.k==='dun'){const D=dungeon(M.c,M.d);if(D&&D.boss!=null)keep.add(ART['m'+D.boss][0])}if(M.k==='town')for(const q of fieldSp(M.c))keep.add(ART['m'+q][0]);if(M.k!=='room')for(const n in IM)if(/^(mob|boss)\d/.test(n)&&!keep.has(n)){delete IM[n];ASK[n]=0}for(const s of M.sp||[])ready('m'+s);if(M.k==='dun'){const D=dungeon(M.c,M.d);if(D&&D.boss!=null)ready('m'+D.boss)}if(M.k==='town')for(const q of fieldSp(M.c))ready('m'+q);if(S.pet!=null)ready('pet'+S.pet);if(S.horse&&outfit(S))need_('ride'+outfit(S))}
+function artWarm(){const keep=new Set;const K_=q=>ART['m'+q]&&keep.add(ART['m'+q][0]);for(const s of M.sp||[])K_(s);if(M.war)K_(WARS[M.war].boss&&WARS[M.war].boss[0]);if(M.k==='dun'){const D=dungeon(M.c,M.d);if(D&&D.boss!=null)K_(D.boss)}if(M.k==='town')for(const q of fieldSp(M.c))K_(q);if(M.k!=='room')for(const n in IM)if(/^(mob|boss|f_[agy])\d/.test(n)&&!keep.has(n)){delete IM[n];ASK[n]=0}for(const s of M.sp||[])ready('m'+s);if(M.k==='dun'){const D=dungeon(M.c,M.d);if(D&&D.boss!=null)ready('m'+D.boss)}if(M.k==='town')for(const q of fieldSp(M.c))ready('m'+q);if(S.pet!=null)ready('pet'+S.pet);if(S.horse&&outfit(S))need_('ride'+outfit(S))}
 // 말 탄 모습: 말과 사람을 안장에 맞춰 겹친다. fr 0~3은 달리기, 4·5는 서 있기
 function rideSpr(jg,d,fr,own){const dk=own&&S?dyeKey():'';const hk=fr>3?(d==='s'?(ART.Hi0?'Hi'+(fr-4):'Hs1'):'H'+d+'0'):'H'+d+fr,rk=ART['R'+jg+d]?'R'+jg+d:'R'+jg.slice(0,2)+d;if(!ready(hk)||!ready(rk))return null;const id='RD'+jg+d+fr+dk;let c=ACV.get(id);if(c)return c;const[hs,hx,hy,hw,hh,hax,,p]=ART[hk],[rs,rx,ry,rw,rh,rax,ray]=ART[rk],W=420,H=Math.ceil(98*p),seat=(fr>3&&d==='s'?.24:.22),up=d!=='s'?0:[0,1.2,3.6,2.4][fr]||0,sy=H-hh*(1-seat)-up*p+(d==='s'?3*p:-2*p),ho=H-hh-up*p;c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');g.imageSmoothingQuality='high';const horse=()=>g.drawImage(IM[hs],hx,hy,hw,hh,W/2-hax,ho,hw,hh),man=()=>dk?g.drawImage(dyed(crop(rk),dk),W/2-rax,sy-ray,rw,rh):g.drawImage(IM[rs],rx,ry,rw,rh,W/2-rax,sy-ray,rw,rh);if(d==='d'){man();horse()}else{horse();man()}c.uw=W/p;c.uh=H/p;c.ax=c.uw/2;c.ay=c.uh;ACV.set(id,c);return c}

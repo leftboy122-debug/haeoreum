@@ -6,10 +6,11 @@ def stamp(page,F):
     h=hashlib.sha1()
     for f in sorted(F):h.update(f.encode());h.update(open(f,'rb').read())
     v=h.hexdigest()[:8];s=open(page).read()
-    s=re.sub(r'(src|href)="((?:voice/)?[a-z]+\d?\.(?:js|css))(?:\?v=\w+)?"',lambda m:f'{m[1]}="{m[2]}?v={v}"',s)
+    s=re.sub(r'(src|href)="((?:\.\./)?(?:voice/)?[a-z]+\d?\.(?:js|css))(?:\?v=\w+)?"',lambda m:f'{m[1]}="{m[2]}?v={v}"',s)
     s=re.sub(r'href="img/title\.webp(?:\?v=\w+)?"',f'href="img/title.webp?v={v}"',s)
     s=re.sub(r"<script>window\.VER='[^']*'</script>",'',s);s=s.replace('<script src="data.js',f"<script>window.VER='?v={v}'</script><script src=\"data.js",1)
     open(page,'w').write(s);print(page,'판',v,len(F),'파일')
-M=[f for f in A if re.match(r'^([a-z]+\.(js|css)|img/.*|voice/.*)$',f)]
+M=[f for f in A if re.match(r'^([a-z]+\.(js|css)|img/.*|voice/.*|flute/img/f_.*)$',f)]
 stamp('index.html',M)
-if os.path.exists('dawn/index.html'):stamp('dawn/index.html',[f for f in A if re.match(r'^(dawn/([a-z]+\d?\.(js|css)|img/.*|voice/.*)|img/.*)$',f)])
+for d in('dawn','flute'):
+    if os.path.exists(d+'/index.html'):stamp(d+'/index.html',[f for f in A if re.match(rf'^({d}/([a-z]+\d?\.(js|css)|img/.*|voice/.*)|img/.*|(steps|war|army)\.js)$',f)])
