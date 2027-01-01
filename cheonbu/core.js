@@ -8,23 +8,25 @@ export const scene=new T.Scene(),cam=new T.PerspectiveCamera(26,1,.5,90);
 export const view={yaw:.78,pitch:.74,dist:17,tx:0,tz:0,shake:0,want:null};
 const U={uHero:{value:new T.Vector4(0,0,10,.3)},uRes:{value:new T.Vector2(1,1)}};
 export function resize(){const w=innerWidth,h=innerHeight,d=Math.min(devicePixelRatio||1,2)*G.sharp;R.setPixelRatio(d);R.setSize(w,h,false);cam.aspect=w/h;cam.fov=w<h?30:24;if(!view.set){view.dist=w<h?20.5:17;view.set=1}cam.updateProjectionMatrix();U.uRes.value.set(w*d,h*d)}
-export const G={doors:[],sharp:1,now:0,map:null,hero:null,people:[],things:[],lights:[],busy:0,dust:null};
+export const G={bill:[],doors:[],sharp:1,now:0,map:null,hero:null,people:[],things:[],lights:[],busy:0,dust:null};
 addEventListener('resize',()=>resize());
 /* ----- 그림 읽기 ----- */
 const TL=new T.TextureLoader(),TX={};
 export function tex(n,rep){if(TX[n])return TX[n];const t=TL.load('img/'+n+'.webp'+(window.VER||''));t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;if(rep){t.wrapS=t.wrapT=T.MirroredRepeatWrapping}return TX[n]=t}
 export const loaded=()=>new Promise(r=>{const f=()=>{const L=Object.values(TX);if(L.every(t=>t.image&&t.image.complete!==false&&(t.image.width>0)))r();else setTimeout(f,60)};f();setTimeout(r,9000)});
 /* 주인공을 가리는 벽과 가구는 점점이 비쳐 보인다 */
-const hole=m=>{m.onBeforeCompile=s=>{s.uniforms.uHero=U.uHero;s.uniforms.uRes=U.uRes;s.fragmentShader='uniform vec4 uHero;uniform vec2 uRes;\n'+s.fragmentShader.replace('#include <clipping_planes_fragment>',`{vec2 p=gl_FragCoord.xy/uRes*2.-1.;p-=uHero.xy;p.x*=uRes.x/uRes.y;float d=length(p*vec2(1.,.8));if(1./gl_FragCoord.w<uHero.z-.9&&d<uHero.w){vec2 q=floor(mod(gl_FragCoord.xy,4.));float b=fract(dot(q,vec2(.5,.25))+dot(floor(q*.5),vec2(.125,.0625)));if(b<1.06-smoothstep(uHero.w*.55,uHero.w,d))discard;}}
+export const hole=m=>{m.onBeforeCompile=s=>{s.uniforms.uHero=U.uHero;s.uniforms.uRes=U.uRes;s.fragmentShader='uniform vec4 uHero;uniform vec2 uRes;\n'+s.fragmentShader.replace('#include <clipping_planes_fragment>',`{vec2 p=gl_FragCoord.xy/uRes*2.-1.;p-=uHero.xy;p.x*=uRes.x/uRes.y;float d=length(p*vec2(1.,.8));if(1./gl_FragCoord.w<uHero.z-.9&&d<uHero.w){vec2 q=floor(mod(gl_FragCoord.xy,4.));float b=fract(dot(q,vec2(.5,.25))+dot(floor(q*.5),vec2(.125,.0625)));if(b<1.06-smoothstep(uHero.w*.55,uHero.w,d))discard;}}
 #include <clipping_planes_fragment>`)};return m};
 const MT={};
 export function mat(key,o={}){const k=key+JSON.stringify(o);if(MT[k])return MT[k];const p={color:o.c??0xffffff,...(o.t?{map:tex(o.t,1)}:{}),...(o.e?{emissive:o.e,emissiveIntensity:o.ei??1,...(o.t?{emissiveMap:tex(o.t,1)}:{})}:{}),...(o.a?{transparent:true,opacity:o.a,depthWrite:false}:{}),side:o.two?2:0};return MT[k]=hole(new T.MeshLambertMaterial(p))}
 /* ----- 상자를 쌓아 만드는 가구 ----- */
-export function box(g,w,h,d,x,y,z,m,ry=0){const b=new T.Mesh(new T.BoxGeometry(w,h,d),m);b.position.set(x,y+h/2,z);b.rotation.y=ry;g.add(b);return b}
-export function cyl(g,r1,r2,h,x,y,z,m,n=10){const b=new T.Mesh(new T.CylinderGeometry(r1,r2,h,n),m);b.position.set(x,y+h/2,z);g.add(b);return b}
+/* 돌 무늬는 크기에 맞게 되풀이한다 */
+const fit=(o,m,S)=>{const k=m.userData&&m.userData.tile;if(!k)return o;const u=o.attributes.uv,n=o.attributes.normal;for(let i=0;i<u.count;i++){const[a,b]=S(Math.abs(n.getX(i)),Math.abs(n.getY(i)),Math.abs(n.getZ(i)));u.setXY(i,u.getX(i)*a/k,u.getY(i)*b/k)}return o};
+export function box(g,w,h,d,x,y,z,m,ry=0){const b=new T.Mesh(fit(new T.BoxGeometry(w,h,d),m,(X,Y)=>X>.5?[d,h]:Y>.5?[w,d]:[w,h]),m);b.position.set(x,y+h/2,z);b.rotation.y=ry;g.add(b);return b}
+export function cyl(g,r1,r2,h,x,y,z,m,n=10){const b=new T.Mesh(fit(new T.CylinderGeometry(r1,r2,h,n),m,(X,Y)=>Y>.7?[r1*2,r1*2]:[6.28*r2,h]),m);b.position.set(x,y+h/2,z);g.add(b);return b}
 /* 빛 번짐 */
 const glowT=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),q=g.createRadialGradient(32,32,1,32,32,32);q.addColorStop(0,'#fff');q.addColorStop(.35,'#ffffff66');q.addColorStop(1,'#fff0');g.fillStyle=q;g.fillRect(0,0,64,64);return new T.CanvasTexture(c)})();
-const shadT=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),q=g.createRadialGradient(32,32,2,32,32,31);q.addColorStop(0,'#000000b0');q.addColorStop(.6,'#00000066');q.addColorStop(1,'#0000');g.fillStyle=q;g.fillRect(0,0,64,64);return new T.CanvasTexture(c)})();
+export const shadT=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),q=g.createRadialGradient(32,32,2,32,32,31);q.addColorStop(0,'#000000b0');q.addColorStop(.6,'#00000066');q.addColorStop(1,'#0000');g.fillStyle=q;g.fillRect(0,0,64,64);return new T.CanvasTexture(c)})();
 export function glow(x,y,z,s,c,o=.5){const m=new T.Sprite(new T.SpriteMaterial({map:glowT,color:c,blending:T.AdditiveBlending,transparent:true,opacity:o,depthWrite:false}));m.position.set(x,y,z);m.scale.setScalar(s);return m}
 export function pool(x,z,s,c,o=.5){const m=new T.Mesh(new T.PlaneGeometry(s,s),new T.MeshBasicMaterial({map:glowT,color:c,blending:T.AdditiveBlending,transparent:true,opacity:o,depthWrite:false}));m.rotation.x=-Math.PI/2;m.position.set(x,.03,z);return m}
 /* ----- 사람: 5방향 x 4동작 시트, 나머지 세 방향은 뒤집는다 ----- */
@@ -38,7 +40,7 @@ export class Person{constructor(id,sheet,x,y,o={}){this.id=id;this.x=x;this.y=y;
   this.sh.position.set(this.x,.02,this.y);this.m.color.copy(lightAt(this.x,this.y));this.mesh.visible=this.sh.visible=!this.hidden}}
 /* 그 자리의 밝기를 어림한다 */
 const _c=new T.Color();
-export function lightAt(x,y){const A=G.map?G.map.amb:null;_c.set(A?A.c:0xffffff).multiplyScalar(A?A.p:1);for(const l of G.lights){const d=Math.hypot(l.x-x,l.z-y);if(d<l.r){const k=Math.pow(1-d/l.r,1.4)*l.p;_c.r+=l.col.r*k;_c.g+=l.col.g*k;_c.b+=l.col.b*k}}_c.r=Math.min(1.12,_c.r);_c.g=Math.min(1.12,_c.g);_c.b=Math.min(1.12,_c.b);return _c}
+export function lightAt(x,y){const A=G.map?G.map.amb:null;_c.set(A?A.c:0xffffff).multiplyScalar(A?A.p:1);for(const l of G.lights){const d=Math.hypot(l.x-x,l.z-y);if(d<l.r){const k=Math.pow(1-d/l.r,1.4)*l.p;_c.r+=l.col.r*k;_c.g+=l.col.g*k;_c.b+=l.col.b*k}}{const k=Math.max(_c.r,_c.g,_c.b);if(k<.72){const q=.72/Math.max(.1,k);_c.r*=q;_c.g*=q;_c.b*=q}}_c.r=Math.min(1.12,_c.r);_c.g=Math.min(1.12,_c.g);_c.b=Math.min(1.12,_c.b);return _c}
 export function lamp(x,y,z,c,r,p,o={}){const l={x,y,z,r,p,base:p,col:new T.Color(c),fl:o.fl||0};if(!o.soft){l.L=new T.PointLight(c,p*9,r*1.35,1.3);l.L.position.set(x,y,z);scene.add(l.L)}if(!o.bare){const g=glow(x,y,z,o.g??1.1,c,.55);scene.add(g);const q=pool(x,z,r*1.1,c,.16*p);scene.add(q);l.x1=[g,q]}G.lights.push(l);return l}
 export function lampOn(l,on){l.p=on?l.base:0;if(l.L)l.L.intensity=l.p*9;(l.x1||[]).forEach(o=>o.visible=on)}
 /* ----- 길찾기 ----- */
@@ -50,8 +52,8 @@ export function find(ax,ay,bx,by){const m=G.map,S=Math.floor(ay)*m.w+Math.floor(
 export function clear(ax,ay,bx,by,r=0){const d=Math.hypot(bx-ax,by-ay),n=Math.ceil(d*5),nx=d?-(by-ay)/d*r:0,ny=d?(bx-ax)/d*r:0;for(let i=0;i<=n;i++){const x=ax+(bx-ax)*i/n,y=ay+(by-ay)*i/n;if(!walk(Math.floor(x),Math.floor(y))||r&&(!walk(Math.floor(x+nx),Math.floor(y+ny))||!walk(Math.floor(x-nx),Math.floor(y-ny))))return false}return true}
 export const sees=(ax,ay,bx,by)=>{const m=G.map,d=Math.hypot(bx-ax,by-ay),n=Math.ceil(d*4);for(let i=1;i<n;i++){const x=Math.floor(ax+(bx-ax)*i/n),y=Math.floor(ay+(by-ay)*i/n);if(m.g[y*m.w+x]==='#'||m.t[y*m.w+x])return false}return true};
 /* ----- 무대 세우기 ----- */
-const FL={w:['f_wood',3],m:['f_marble',3],c:['f_carpet',3],g:['f_grass',4],s:['f_stone',3]};
-export function build(M){for(let i=scene.children.length;i--;){const o=scene.children[i];scene.remove(o)}G.lights=[];G.people.forEach(p=>p.drop());G.people=[];G.things=[];G.doors=[];
+const FL={w:['f_wood',3],m:['f_marble',3],c:['f_carpet',3],g:['f_grass',4],s:['f_stone',3],d:['f_dirt',4],v:['f_cave',4],r:['f_water',4],p:['f_pebble',2.4],e:['f_earth',5],k:['f_conc',4]};
+export function build(M){for(let i=scene.children.length;i--;){const o=scene.children[i];scene.remove(o)}G.lights=[];G.people.forEach(p=>p.drop());G.people=[];G.things=[];G.doors=[];G.bill=[];
  const m={id:M.id,w:M.w,h:M.h,g:Array(M.w*M.h).fill(' '),b:new Uint8Array(M.w*M.h),t:new Uint8Array(M.w*M.h),amb:M.amb,M};G.map=m;for(const[x,y,w,h,f]of M.rooms)for(let j=y;j<y+h;j++)for(let i=x;i<x+w;i++)m.g[j*m.w+i]=f;
  if(!M.open)for(let y=0;y<m.h;y++)for(let x=0;x<m.w;x++)if(m.g[y*m.w+x]===' '){let n=0;for(let v=-1;v<2;v++)for(let u=-1;u<2;u++){const q=m.g[(y+v)*m.w+x+u];if(x+u>=0&&x+u<m.w&&y+v>=0&&y+v<m.h&&q&&q!==' '&&q!=='#')n=1}if(n)m.g[y*m.w+x]='#'}
  scene.background=new T.Color(M.sky);scene.fog=new T.Fog(M.sky,24,46);scene.add(new T.AmbientLight(M.amb.c,M.amb.p*2.5));if(M.sun){const d=new T.DirectionalLight(M.sun[0],M.sun[1]);d.position.set(...M.sun[2]);scene.add(d)}
@@ -69,7 +71,7 @@ const markT=(()=>{const c=document.createElement('canvas');c.width=c.height=64;c
 export function thing(id,x,y,name,o={}){const s=new T.Sprite(new T.SpriteMaterial({map:markT,transparent:true,depthTest:false}));s.scale.setScalar(.5);s.renderOrder=9;scene.add(s);const t={id,x,y,name,h:o.h??1.5,mark:s,on:o.on||(()=>true),near:o.near||1.7,person:o.person};G.things.push(t);return t}
 /* ----- 한 장면 그리기 ----- */
 const V3=new T.Vector3();
-export function frame(dt){G.now+=dt;const h=G.hero;if(h){const k=1-Math.exp(-dt*6),w=view.want;view.tx+=((w?w.x:h.x)-view.tx)*k;view.tz+=((w?w.y:h.y)-view.tz)*k}
+export function frame(dt){G.now+=dt;const h=G.hero;for(const b of G.bill){b.rotation.set(0,view.yaw,0);if(!b.lit){b.lit=1;b.material.color.copy(lightAt(b.position.x,b.position.z)).multiplyScalar(.96)}}if(h){const k=1-Math.exp(-dt*6),w=view.want;view.tx+=((w?w.x:h.x)-view.tx)*k;view.tz+=((w?w.y:h.y)-view.tz)*k}
  const p=view.pitch,d=view.dist*(w_()?.95:1),sx=view.shake?Math.sin(G.now*71)*view.shake*.2:0;view.shake=Math.max(0,view.shake-dt);cam.position.set(view.tx+Math.sin(view.yaw)*Math.cos(p)*d+sx,Math.sin(p)*d+.8,view.tz+Math.cos(view.yaw)*Math.cos(p)*d);cam.lookAt(view.tx+sx,.8,view.tz);cam.updateMatrixWorld();
  for(const q of G.people)q.tick(dt);if(h){V3.set(h.x,.9,h.y).project(cam);const dd=Math.hypot(cam.position.x-h.x,cam.position.y-.9,cam.position.z-h.y);U.uHero.value.set(V3.x,V3.y,dd,innerWidth<innerHeight?.3:.42)}
  for(const t of G.things){const on=t.on();t.vis=on;t.mark.visible=on&&!G.busy;if(t.person){t.x=t.person.x;t.y=t.person.y}t.mark.position.set(t.x,t.h+.35+Math.sin(G.now*3+t.x)*.07,t.y);const n=h?Math.hypot(h.x-t.x,h.y-t.y):9;t.mark.material.opacity=n<t.near+.6?1:.62;t.mark.scale.setScalar(n<t.near+.6?.62:.46)}
