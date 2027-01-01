@@ -18,7 +18,7 @@ function learn(i){S.sk[i]=S.sk[i]||1;const e=S.bar.indexOf(-1);if(e>=0)S.bar[e]=
 let hudDirty=1,padDirty=1;
 
 /* ----- 지도 옮기기 ----- */
-function go(to,quiet){paused=true;$('fade').style.opacity=1;setTimeout(()=>{enter(to);$('fade').style.opacity=0;paused=!$('panel').hidden},quiet?0:200)}
+function go(to,quiet){paused=true;$('fade').style.opacity=1;setTimeout(()=>{enter(to);holdArt()},quiet?0:200)}
 function enter(to){M=buildMap(to);mobs=[];shots=[];fx=[];drops=[];txt=[];later=[];walkGoal=null;target=null;FL=null;let p=M.spawn;
  if(to.k==='town'){S.home=to.c;S.visit[to.c]=1;if(to.port&&M.land)p=M.land;if(to.d!=null){const e=M.exits.find(e=>e.d===to.d);if(e)p=[e.x*T+12,(e.y+2)*T]}if(to.door!=null){const b=M.blds[to.door]||(M.eh&&M.eh[to.door]);if(b)p=[(b.x+(to.door?0:.5))*T+12,(b.y+1)*T]}if(to.at)p=to.at}
  if(to.k==='field'){if(to.side)p=M.side[to.side];else if(to.d!=null){const e=M.exits.find(e=>e.d===to.d);p=[e.x*T+12,(e.y+2)*T]}}
