@@ -33,7 +33,7 @@ python3 tools/pack.py merge
 - 새 그림은 돈이 드는 외부 서비스로 만든다. 만들기 전에 값과 장수를 사용자에게 알린다.
 
 ## 이야기 장면
-- `scene.js`의 `SCENES`에 대본이 있다. `open`은 오프닝, `begin`은 새 캐릭터, `c0`~`c14`는 각 장, `rise`는 승급, `n0`~`n6`은 나라 도착이다. 컷의 뜻은 `playScene` 위의 설명을 본다.
+- `scene.js`의 `SCENES`에 대본이 있다. `open`은 오프닝, `begin`은 새 캐릭터, `c0`~`c14`는 각 장, `after`는 엔딩 뒤의 예고(갓 쓴 상인), `rise`는 승급, `n0`~`n6`은 나라 도착이다. 컷의 뜻은 `playScene` 위의 설명을 본다.
 - `n0`~`n6`은 나라에 처음 갔을 때 나오는 역사와 지금 형편이다 (`HIST`). 역사 이야기는 널리 전하는 건국 이야기만 쓰고, "그러나 지금"부터가 이 게임의 이야기다. 대사를 고치면 녹음도 다시 만들어야 한다.
 - 음성은 `voice/장면_컷번호.mp3` 녹음을 튼다. 있는 녹음은 `voice/list.js`에 적는다. 여자 성주는 끝에 `f`가 붙는다. 녹음이 없으면 기기의 한국어 목소리로 읽는다. 새 녹음의 해설 목소리는 `voice/open_6.mp3`를 견본으로 준다.
 - 모든 컷을 한 장으로 보기: `node tools/test/scene.js` (가로 화면은 `node tools/test/scene.js all w`), 결과는 `tools/test/out/scene.jpg`.

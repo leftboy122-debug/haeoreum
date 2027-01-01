@@ -279,7 +279,7 @@ if PART=='drum':                                           # 북과 북을 찢�
     for n in range(4):
         a=S[divmod(n,2)][0];z=min(1,820/a.shape[0]);im=small(img(a),z);it.append((f'KT{n}',im,im.width/2,im.height,9))
     sheet('rip',it,1900,86)
-    for n,o in((1,'dark1'),(2,'dark2'),(3,'throne')):t=Image.open(find('dark1b' if n==1 else o)).convert('RGB');t.thumbnail((1200,2100));t.save(f'{OUT}/{o}.webp',quality=84,method=6);print(n,t.size)
+    for n,o in((1,'dark1'),(2,'dark2'),(3,'throne'),(4,'after')):t=Image.open(find('dark1b' if n==1 else o)).convert('RGB');t.thumbnail((1200,2100));t.save(f'{OUT}/{o}.webp',quality=84,method=6);print(n,t.size)
 if PART=='ride':                                           # 말과 말 탄 사람. 기준점은 말은 안장, 사람은 엉덩이
     it=[];S=grid('horse',4,3);P=3.4;HT=62
     hs=np.median([S[(0,c)][0].shape[0] for c in range(4)])
