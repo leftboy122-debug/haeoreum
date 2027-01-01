@@ -3,3 +3,4 @@ __pycache__/
 tools/test/out/
 chk.png
 node_modules/
+dawn/test/out/

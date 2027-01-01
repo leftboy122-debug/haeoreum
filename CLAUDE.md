@@ -64,6 +64,14 @@ python3 tools/pack.py merge
 - `bgm.js`가 코드로 작곡하고 연주한다. 곡 이름의 첫 글자가 곳이다: `t` 성, `f` 들, `d` 던전, `b` 보스, `s` 바다, `r` 시련, `c` 이야기 장면. 뒤의 번호가 씨앗이라 같은 곳은 늘 같은 곡이다.
 - 나라의 음계, 장단, 악기는 `NB`에 있다. `node tools/test/bgm.js t0,d3`은 곡의 크기를 재고 `tools/test/out/bgm_*.wav`로 남긴다.
 
+## 2탄 「새벽지기」 (`dawn/`)
+- 주소는 `/dawn/`. 본편의 코드를 베껴 따로 고친 것이라 서로 영향을 주지 않는다. 저장 칸은 `haeoreum2-`로 시작한다. 그림은 `dawn/img`에 있는 것(`atlas2.js`의 `OWN`)을 먼저 쓰고, 없으면 본편의 `img/`를 쓴다.
+- 이야기는 `dawn/data.js`의 `STORY` 24장이다. 1~18장은 신화 시대, 19~24장은 기원전 109~108년 한나라와의 싸움이다. `L`은 굴의 레벨, `boss`는 우두머리, `k`는 특별한 싸움(`kingAct`). 장면은 `dawn/scene.js`의 `SCENES`.
+- 새벽지기 길동무는 `MATE0`~`NIGHT0`장 사이에 따라다닌다 (`game.js`의 `mates`). `NIGHT0`~`NIGHT1`장 사이는 아침이 멈춘 세상이라 어둡고 눈이 쌓인다 (`isNight`).
+- 그림은 GPT 플러스 구독으로 Codex CLI에서 만들었다 (API 요금 없음). 로그인: `codex login --device-auth`, 허용할 주소는 `auth.openai.com`, `chatgpt.com`. 시트는 1448 x 1086, 자홍 바탕으로 받는다. 묶기: `python3 tools/pack2.py 구간...`, 그리고 `merge`.
+- 녹음은 `dawn/voice`에 일부만 있다. 새벽지기와 갓 쓴 상인은 같은 사람이라 `dawn/art-src/ref_merchant.mp3`를 견본으로 준다. 녹음이 없는 줄은 기기 목소리로 읽는다.
+- 검사: `dawn/test/run.sh`. 이야기 전체를 해 보는 것은 `node dawn/test/play.js 0,24`, 장면 모음은 `node dawn/test/scene.js`.
+
 ## 아직 못 한 것
 - 실제 아이폰에서 속도와 메모리를 확인하지 못했다.
 - 나그네(마을 사람 11번)의 뒷모습은 예전 걸음이다.

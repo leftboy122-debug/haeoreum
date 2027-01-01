@@ -83,7 +83,7 @@ function drawActor(g,a,i,s,t,C,W,H,e){const[k0,x,y,h,inn,fl]=a;let k=k0==='hero'
  if(inn==='walk'&&can){const d=V*(t+i*.37);if(!s.go){const w=hh*.5,L=W+w*2;X=((X+dir*V*t+w)%L+L)%L-w}im=side(d);bob=-Math.abs(Math.sin(d/D*6.283))*hh*.012}
  else if(inn==='walk'){X=W*(x+dir*(e-.5)*.4);bob=Math.sin(t*1.5)*hh*.012}
  else if((inn==='l'||inn==='r')&&can){const from=inn==='l'?-hh*.45:W+hh*.45,L=Math.abs(X-from),d=Math.min(L,V*1.3*Math.max(0,t-i*.15)),m=inn==='l'?1:-1;X=from+m*d;if(d<L){im=side(d);dir=m;bob=-Math.abs(Math.sin(d/D*6.283))*hh*.012}}
- else if(inn==='up'&&hb&&hb[2]==='u'){const T_=2.4,u=Math.min(1,t/T_);sc=1.42-.42*u;Y+=H*.13*(1-u);if(u<1){const p=(t*1.05)%1;im=walkRig(k+'0',k,k+'2',true,RIGH[hb[1]],p*12|0,12)}}
+ else if(inn==='up'&&hb&&hb[2]==='u'){const T_=2.4,u=Math.min(1,t/T_);sc=1.42-.42*u;Y+=H*.13*(1-u);if(u<1){const p=(t*1.05)%1;im=walkRig(k+'0',k,k+'2',true,RIGH[hb[1].slice(0,2)],p*12|0,12)}}
  else if(inn==='stalk'){const u=Math.min(1,t/(s.s||5)),st=Math.floor(t/.62);sc=.42+.58*u*u;Y=H*(y-.13*(1-u*u));im=crop(ready('Cking1')?'Cking'+(1+st%2):base);bob=-Math.abs(Math.sin(t/.62*3.1416))*hh*sc*.02;if(!C.sf['st'+st]){C.sf['st'+st]=1;if(sEl()){tone(62,AC.currentTime,.5,.22+.3*u,'sine',34);noise(AC.currentTime,.12,.05+.1*u,160)}}}
  else al=Math.min(1,Math.max(0,(t-i*.12)/.7));
  const talk=s.w&&i===(s.k||0)&&C.said&&!C.vend&&t%1.6<.75&&ART[k+'_1'];if(talk&&ready(k+'_1'))im=crop(k+'_1');const hs=hh*sc*(im.uh/im0.uh),w=hs*im.width/im.height,ax=(im.ax||im.uw/2)/im.uw,br=inn==='walk'?1:1+Math.sin(t*2.1+i*2)*.006;g.save();g.globalAlpha=al*.4;g.fillStyle='#0a0614';g.beginPath();g.ellipse(X,Y,hs*.2,hs*.03,0,0,7);g.fill();g.globalAlpha=al;g.translate(X,Y+bob);g.scale(dir*(2-br),br);
