@@ -296,6 +296,34 @@ if PART=='ride':                                           # 말과 말 탄 사�
             for r,d in enumerate('dsu'):
                 a=S[(r,j)][0];im=small(img(a),k);cx=feet(a)-(.13*a.shape[0] if d=='s' else 0);it.append((f'R{j}{g}{d}',im,cx*k,im.height*.69,P))
     sheet('ride',it,2000,86)
+if PART[:3]=='fit':                                        # 옷 갈아입은 직업: fit0m 처럼 부른다 (A 초보, D 고급, C 승급)
+    REFC=[('w',0,c)for c in range(4)]+[('k',0,0),('b',0,0),('k',2,0)]+[('w',1,c)for c in range(4)]+[('b',1,0),('b',2,0),('k',1,0)]+[('w',2,c)for c in range(4)]+[('k',1,1),('k',1,2),('k',1,3)]+[('a',r,c)for r in range(3)for c in range(4)]
+    jg=PART[3:];BA=json.load(open(f'part_hero{jg[0]}.json'));R_=grid(f'ref/o{jg}',7,5) if 0 else None
+    BI=Image.open(f'{OUT}/h{jg}.webp').convert('RGBA');zs=json.load(open('ref/scale.json'))[jg]
+    for v in 'ADC':
+        S=grid(f'o{jg}_{v.lower()}',7,5)
+        if not S:continue
+        W0=Image.open(find(f'o{jg}_{v.lower()}')).width;it=[];ct=[]
+        for i,(t,r,c)in enumerate(REFC):
+            key='dsu'[r]+t+str(c);q=divmod(i,7)
+            if q not in S:continue
+            _,x,y,w,h,ax,ay,p=BA[f'h{jg}{key}'];b=np.asarray(BI.crop((x,y,x+w,y+h))).astype(float);a=S[q][0];k=h/zs[i]*2400/W0;im=small(img(a),k)
+            it.append((f'h{jg}{v}{key}',im,feet(a)*k+ax-feet(b),im.height,p))
+            ck={'dw1':'d','uw0':'u0','uw1':'u','uw2':'u2','sw0':'s0','sw1':'s1','sw2':'s2','sw3':'s3','sb0':'b'}.get(key)
+            if ck:z=262/zs[i]*2400/W0*(zs[i]/zs[1]);z=min(1,z);im=small(img(a),z);ct.append((f'C{jg}{v}{ck}',im,(torso(a) if ck[0] in 'us' else feet(a))*z,im.height,5.6))
+        sheet(f'h{jg}{v}',it,1400,86);sheet(f'c{jg}{v}',ct,1024,82)
+if PART=='fitride':
+    for v in 'ADC':
+        it=[]
+        for g in 'mf':
+            S=grid(f'ride{g}_{v.lower()}',6,3);B=grid('ride'+g,6,3)
+            if not S:continue
+            W0=Image.open(find('ride'+g)).width/Image.open(find(f'ride{g}_{v.lower()}')).width
+            for j in range(6):
+                k=3.4*51/np.median([B[(r,j)][0].shape[0] for r in range(3)])
+                for r,d in enumerate('dsu'):
+                    a=S[(r,j)][0];b=B[(r,j)][0];k1=k*W0;im=small(img(a),k1);cx=feet(a)*k1-(.13*b.shape[0]*k if d=='s' else 0);it.append((f'R{j}{g}{v}{d}',im,cx,im.height-b.shape[0]*k*.31,3.4))
+        if it:sheet('ride'+v,it,2000,84)
 if PART=='king':                                           # 싸우는 그믐왕
     it=[];S=grid('kingb',3,2);a0=S[(0,0)][0];k=4*128/a0.shape[0]
     def md(im):v=np.where(np.asarray(im)[...,3]>90)[1];return float(np.median(v))
