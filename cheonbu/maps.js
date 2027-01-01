@@ -1,5 +1,5 @@
 // 무대 셋: 연구동, 전시실, 뜰
-import {T,scene,G,box,cyl,mat,glow,pool,lamp,block,tex} from './core.js?v=1d09f9be';
+import {T,scene,G,box,cyl,mat,glow,pool,lamp,block,tex} from './core.js?v=c62eb50a';
 const M_=(c,o)=>mat('k'+c,{c,...o}),WD=()=>mat('wd',{t:'x_wood'}),MT=()=>mat('mt',{t:'x_metal'}),grp=()=>{const g=new T.Group();scene.add(g);return g};
 /* 물건을 그림으로 세워 둔다 */
 export function stand(n,x,y,z,s){const m=new T.Sprite(new T.SpriteMaterial({map:tex('i_'+n),alphaTest:.3}));m.position.set(x,y,z);m.scale.set(s,s,1);scene.add(m);const f=()=>{const i=m.material.map.image;if(i&&i.width)m.scale.set(s*Math.min(1,i.width/i.height),s*Math.min(1,i.height/i.width),1);else setTimeout(f,80)};f();return m}
@@ -15,15 +15,17 @@ export function tree(x,y,s=1,c=0){const g=grp(),t=M_(0x5a4030);cyl(g,.1*s,.17*s,
 export function rock(x,y,s=.6){const m=new T.Mesh(new T.DodecahedronGeometry(s,0),mat('st',{t:'f_rock'}));m.position.set(x+.5,s*.4,y+.5);m.scale.set(1,.7,.9);m.rotation.y=x*7;scene.add(m);block(x,y)}
 export function pagoda(x,y){const g=grp(),s=mat('st',{t:'f_rock'});let h=0;box(g,1.9,.3,1.9,x+1,h,y+1,s);h=.3;for(const w of[1.3,1.1,.92,.76,.6]){box(g,w*.72,w*.55,w*.72,x+1,h,y+1,s);h+=w*.55;box(g,w*1.18,.12,w*1.18,x+1,h,y+1,s);h+=.12}cyl(g,.05,.1,.5,x+1,h,y+1,s,6);block(x,y,2,2,1)}
 const lampDesk=(x,y,c='#ffd48a')=>{const g=grp();cyl(g,.1,.13,.05,x,.88,y,MT());cyl(g,.02,.02,.45,x,.9,y,MT(),5);cyl(g,.08,.17,.16,x,1.3,y,mat('ls',{c:0xffe0a0,e:0xffc060,ei:.9}));return lamp(x,1.36,y,c,4.6,1)};
+/* 문틀: 어디로 나가는지 멀리서도 보인다 */
+export function door(x,y,w,label,o={}){const g=grp(),m=mat('df',{c:0x8a5a2c,e:0x6a3a10,ei:.5}),v=o.v;for(const s of[0,1])box(g,.16,2.3,.16,x+(v?0:s*w),0,y+(v?s*w:0),m);box(g,v?.2:w+.2,.2,v?w+.2:.2,x+(v?0:w/2),2.3,y+(v?w/2:0),m);scene.add(pool(x+(v?0:w/2),y+(v?w/2:0),w*1.9,'#ffc06a',.5),glow(x+(v?0:w/2),2.35,y+(v?w/2:0),1.6,'#ffc06a',.45));G.doors.push({x:x+(v?0:w/2),y:y+(v?w/2:0),n:label})}
 export const MAPS={
  lab:{id:'lab',name:'연구동 2층',w:22,h:16,start:[6.5,5.5],sky:0x0b0d18,amb:{c:0x7f88b8,p:.52},walls:{w:'w_beige',c:'w_beige',m:'w_green'},rooms:[[2,2,8,7,'w'],[12,2,7,7,'w'],[13,4,5,4,'c'],[2,11,18,3,'m'],[5,9,2,2,'m'],[15,9,2,2,'m']],make(){
-  shelf(2,2,2);shelf(7,2,3);win(5.5,2.04);desk(4,4,2);lampDesk(5.7,4.3);G.mirror=stand('mirror',4.75,1.14,4.5,.5);desk(7,6,2);G.uv=stand('uv',7.7,1.05,6.5,.36);plant(2,8);desk(2,5,1);lamp(8.3,2.2,6.4,'#a8c8ff',4.2,.55,{g:.5});
+  door(5,9,2,'복도');door(15,9,2,'교수 연구실');shelf(2,2,2);shelf(7,2,3);win(5.5,2.04);desk(4,4,2);lampDesk(5.7,4.3);G.mirror=stand('mirror',4.75,1.14,4.5,.5);desk(7,6,2);G.uv=stand('uv',7.7,1.05,6.5,.36);plant(2,8);desk(2,5,1);lamp(8.3,2.2,6.4,'#a8c8ff',4.2,.55,{g:.5});
   shelf(12,2,2);shelf(17,2,2);win(15.5,2.04);desk(15,5,2);G.olamp=lampDesk(16.7,5.3);stand('cup',15.45,1.08,5.5,.36);const g=grp();box(g,.9,1.15,.8,12.5,0,6.5,MT());box(g,.5,.06,.05,12.6,.6,6.92,mat('hd',{c:0xd8b060}));block(12,6);
   for(const[x,y,r,c]of[[13.3,7.2,.4,0x8a2f2f],[14,7.7,1.2,0x2f5f8a],[14.4,4.3,2,0xb08a3a],[17.5,7.2,.8,0x3f7a5a],[13.2,4.6,.1,0x6a4a8a]])box(grp(),.34,.08,.46,x,.02,y,M_(c),r);G.book=stand('book',13.7,.32,6.6,.5);
   {const k=grp();cyl(k,.3,.3,.07,18.9,1.7,4.5,M_(0xf2ead0),20).rotation.z=1.57}
   lamp(4,2.5,12.5,'#ffe2b0',5,.7,{g:.7});lamp(10.5,2.5,12.5,'#ffe2b0',5,.7,{g:.7});lamp(17,2.5,12.5,'#9fd8b0',4.5,.6,{g:.7});bench(7,13,2);plant(2,11);plant(13,13);{const k=grp();box(k,.06,2.1,1.5,19.94,0,12.5,mat('dr',{c:0x3f8a6a,e:0x2f8a5a,ei:.5}))}}},
  hall:{id:'hall',name:'1층 전시실',w:34,h:22,start:[3.5,3.5],sky:0x080a14,amb:{c:0x6f7cb8,p:.46},walls:{w:'w_beige',c:'w_green',m:'w_green'},rooms:[[2,2,18,16,'m'],[9,2,4,18,'c'],[20,8,3,3,'m'],[23,4,9,11,'w']],make(){
-  const I=['dagger','bell','mirror','dagger','bell','rubbing'];[[5,5],[5,9],[5,13],[15,5],[15,9],[15,13]].forEach(([x,y],i)=>vitrine(x,y,I[i],i%2?'#ffd9a0':'#a9d8ff'));for(const[x,y]of[[8,6],[13,6],[8,12],[13,12]])pillar(x,y);bench(2,7,1);bench(2,11,1);plant(19,2);plant(19,17);plant(2,17);
+  door(20,8,3,'안쪽 전시실',{v:1});const I=['dagger','bell','mirror','dagger','bell','rubbing'];[[5,5],[5,9],[5,13],[15,5],[15,9],[15,13]].forEach(([x,y],i)=>vitrine(x,y,I[i],i%2?'#ffd9a0':'#a9d8ff'));for(const[x,y]of[[8,6],[13,6],[8,12],[13,12]])pillar(x,y);bench(2,7,1);bench(2,11,1);plant(19,2);plant(19,17);plant(2,17);
   G.cases=[vitrine(24,5,'mirror','#8fe0c8'),vitrine(24,9,'dagger','#ffe0a0'),vitrine(24,13,'bell','#ffb0a0')];const g=grp();cyl(g,.62,.7,.85,28.5,0,9.5,WD(),16);cyl(g,.7,.7,.06,28.5,.85,9.5,M_(0xd8b060),16);block(28,9);lamp(28.5,2.6,9.5,'#ffe8c0',5,.9,{g:.9});shelf(26,4,3);win(30.5,4.04);plant(31,14);plant(31,4);
   lamp(11,2.7,10,'#8fa8ff',7,.5,{g:.6});lamp(4,2.5,4,'#ffe2b0',4,.5,{g:.5});win(6,2.04);win(16,2.04);{const k=grp();box(k,3.4,2.5,.1,11,0,19.94,mat('gd',{t:'x_window',e:0x7fa8ff,ei:.5}))}}},
  yard:{id:'yard',name:'박물관 뒤뜰',w:28,h:25,open:1,start:[14,21.5],sky:0x0a1430,amb:{c:0x8aa0e0,p:.62},sun:[0xa8c0ff,.9,[-6,12,4]],dust:0xd8ffa0,rooms:[[1,1,26,23,'g'],[13,11,2,13,'s'],[8,9,12,3,'s']],make(){

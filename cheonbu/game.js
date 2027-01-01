@@ -1,9 +1,9 @@
 // 천부인 1장: 진행, 대화, 수첩, 숨기
-import {T,$,G,view,scene,cam,resize,build,frame,Person,thing,find,walk,sees,ground,toScreen,loaded,tex,lampOn,lamp,glow,info} from './core.js?v=1d09f9be';
-import {MAPS,stand} from './maps.js?v=1d09f9be';
-import {WHO,CLUE,LINK,SAY,OPEN,END} from './story.js?v=1d09f9be';
-import * as PZ from './puzzles.js?v=1d09f9be';
-import {sfx,wake,music,say,hush,snd} from './sound.js?v=1d09f9be';
+import {T,$,G,view,scene,cam,resize,build,frame,Person,thing,find,walk,sees,ground,toScreen,loaded,tex,lampOn,lamp,glow,info} from './core.js?v=c62eb50a';
+import {MAPS,stand} from './maps.js?v=c62eb50a';
+import {WHO,CLUE,LINK,SAY,OPEN,END} from './story.js?v=c62eb50a';
+import * as PZ from './puzzles.js?v=c62eb50a';
+import {sfx,wake,music,say,hush,snd} from './sound.js?v=c62eb50a';
 const KEY='cheonbu-save';let S=null,hero=null,foes=[],sus=0;
 const F=k=>S.f[k],has=k=>S.c.includes(k);
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};const load=()=>{try{const s=JSON.parse(localStorage.getItem(KEY));return s&&s.v===1?s:null}catch(e){return null}};
@@ -11,7 +11,7 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 /* ----- 할 일 ----- */
 const GOAL=[['mirror0','책상 위의 청동거울을 살펴본다',()=>'mirror'],['uv','작업대에서 자외선등을 찾는다',()=>'uv'],['glyph','자외선등으로 거울 뒷면을 비춰 본다',()=>'mirror'],['office','소리가 난 교수 연구실로 간다',()=>'cup'],['rubbing','연구실에서 단서를 찾고 보관함을 연다',()=>!has('book')?'book':!has('watch')?'watch':!has('cup')?'cup':'lock'],['L1','수첩을 열어 서로 이어지는 단서를 잇는다',()=>'@note'],['hall','계단으로 아래층 전시실에 내려간다',()=>'stair'],['gallery','불빛을 피해 오른쪽 안쪽 방으로 간다',()=>'table'],['key','원탁에서 세 그림자를 맞춘다',()=>'table'],['yard','정면 유리문으로 나가 뒤뜰로 간다',()=>'gate'],['dolmen','고인돌의 일곱 별을 잇는다',()=>'dolmen'],['L2','수첩에서 사진과 이어지는 것을 찾는다',()=>'@note']];
 const goal=()=>GOAL.find(g=>!F(g[0]));
-function hud(){const g=goal();$('goal').innerHTML=g?`<b>할 일</b>${g[1]}`:'';$('where').textContent=MAPS[S.m].name;$('nbtn').classList.toggle('ping',!!g&&g[2]()==='@note');$('ncount').textContent=S.c.length}
+function hud(){const g=goal();$('goal').innerHTML=g?`<b>할 일 <i>누르면 걸어갑니다</i></b>${g[1]}`:'';$('where').textContent=MAPS[S.m].name;$('nbtn').classList.toggle('ping',!!g&&g[2]()==='@note');$('ncount').textContent=S.c.length}
 /* ----- 대화 ----- */
 let talkQ=null;
 function talk(id,then){const L=typeof id==='string'?SAY[id]:id;if(!L)return then&&then();G.busy++;hero.path=[];hero.push=0;talkQ={L,i:-1,then,id};next()}
@@ -41,17 +41,17 @@ function guard(x,y){const p=new Person('guard','s_guard',x,y,{face:.8,h:1.78,sp:
 const puz=async(f,ok,flag)=>{G.busy++;const r=await f();G.busy--;if(r){S.f[flag]=1;talk(ok,()=>after(flag))}};
 function after(k){save();hud();if(k==='glyph'){guard(10.5,12.4)}if(k==='key'){go('hall',[11,16.5],()=>{foes=[]})}}
 const ACT={mirror(){if(!F('mirror0'))return talk('mirror0',()=>{S.f.mirror0=1;hud()});if(!F('uv'))return talk([{w:'haram',t:'작업대의 자외선등부터 가져오자.'}]);puz(PZ.mirror,'glyph','glyph')},uv(){S.f.uv=1;if(G.uv)G.uv.visible=false;talk('uv')},
- guard(){if(S.m==='yard')return talk(F('guard3')?'guard3b':'guard3',()=>{S.f.guard3=1});talk(F('guard1')?'guard1b':'guard1',()=>{S.f.guard1=1})},
+ guard(){if(S.m==='yard')return talk(F('guard3')?'guard3b':'guard3',()=>{S.f.guard3=1});talk(F('guard1')?'guard1b':'guard1',()=>{S.f.guard1=1;save()})},
  cup(){talk('cup')},watch(){talk('watch')},book(){talk('book')},lock(){puz(PZ.lock,'rubbing','rubbing')},
  stair(){if(!F('L1'))return talk('stair0');go('hall',null,()=>{if(!F('hall'))talk('hall',()=>{S.f.hall=1})})},
  table(){if(!F('gallery'))S.f.gallery=1;puz(PZ.lights,'key','key')},gate(){go('yard',null,()=>{if(!F('yard'))talk('yard',()=>{S.f.yard=1})})},dolmen(){puz(PZ.stars,'dolmen','dolmen')}};
 /* ----- 숨기 ----- */
 function foe(P,sp){const p=new Person('foe'+foes.length,'s_agent',P[0][0],P[0][1],{sp});p.P=P;p.i=0;p.wt=0;const n=14,pos=new Float32Array((n+2)*3),g=new T.BufferGeometry(),I=[];for(let i=0;i<n;i++)I.push(0,i+1,i+2);g.setAttribute('position',new T.BufferAttribute(pos,3));g.setIndex(I);p.cone=new T.Mesh(g,new T.MeshBasicMaterial({color:0xffe08a,transparent:true,opacity:.26,side:2,depthWrite:false,blending:T.AdditiveBlending}));p.cone.frustumCulled=false;scene.add(p.cone);G.people.push(p);foes.push(p)}
-const RG=5.2,AN=.52;
-function sneak(dt){if(!F('gallery')&&hero.x>23.2&&!G.busy){S.f.gallery=1;talk('gallery')}let seen=0;for(const p of foes){if(G.busy){p.path=[];}else if(!p.path.length){p.wt-=dt;if(p.wt<=0){p.i=(p.i+1)%p.P.length;const r=find(p.x,p.y,...p.P[p.i]);if(r)p.path=r;p.wt=1.1}}
+let RG=5.2;const AN=.52;
+function sneak(dt){if(!F('gallery')&&hero.x>23.2&&!G.busy){S.f.gallery=1;talk('gallery')}let seen=0;RG=5.2-.75*Math.min(3,S.caught||0);for(const p of foes){if(G.busy){p.path=[];}else if(!p.path.length){p.wt-=dt;if(p.wt<=0){p.i=(p.i+1)%p.P.length;const r=find(p.x,p.y,...p.P[p.i]);if(r)p.path=r;p.wt=1.1}}
   p.fc=p.fc==null?p.face:p.fc+Math.atan2(Math.sin(p.face-p.fc),Math.cos(p.face-p.fc))*Math.min(1,dt*5);const f=p.fc+(p.path.length?0:Math.sin(G.now*1.6)*.5),A=p.cone.geometry.attributes.position;A.setXYZ(0,p.x,.05,p.y);for(let i=0;i<=14;i++){const a=f-AN+AN*2*i/14;let d=.3;while(d<RG){const x=p.x+Math.sin(a)*d,y=p.y+Math.cos(a)*d,m=G.map,k=Math.floor(y)*m.w+Math.floor(x);if(m.g[k]==='#'||m.g[k]===' '||m.t[k])break;d+=.2}A.setXYZ(i+1,p.x+Math.sin(a)*d,.05,p.y+Math.cos(a)*d)}A.needsUpdate=true;
   if(!G.busy){const dx=hero.x-p.x,dy=hero.y-p.y,d=Math.hypot(dx,dy),a=Math.atan2(dx,dy)-f;if(d<.9||d<RG&&Math.abs(Math.atan2(Math.sin(a),Math.cos(a)))<AN&&sees(p.x,p.y,hero.x,hero.y)){seen=1;p.cone.material.color.set(0xff6a4a)}else p.cone.material.color.set(0xffe08a)}}
- if(!G.busy){sus=Math.max(0,Math.min(1,sus+(seen?dt*1.9:-dt*.8)));$('sus').style.opacity=sus>.02?1:0;$('sus').firstElementChild.style.width=sus*100+'%';if(sus>=1){sus=0;$('sus').style.opacity=0;sfx('alarm');S.caught=(S.caught||0)+1;talk('caught',()=>go('hall',hero.x>20?[21.5,9.5]:null))}}}
+ if(!G.busy){sus=Math.max(0,Math.min(1,sus+(seen?dt*1.9:-dt*.8)));$('sus').style.opacity=sus>.02?1:0;$('sus').firstElementChild.style.width=sus*100+'%';if(sus>=1){sus=0;$('sus').style.opacity=0;sfx('alarm');S.caught=(S.caught||0)+1;{const at=[[21.5,9.5],[17.5,3.5],[12.5,2.6],[3.5,3.5]].find(q=>q[0]<hero.x-.8)||[3.5,3.5];talk('caught',()=>go('hall',at))}}}}
 /* ----- 걷기와 누르기 ----- */
 let tap=null,near=null,ping=null,going=null;
 function walkTo(x,y,then){hero.then=null;let X=Math.floor(x),Y=Math.floor(y);if(!walk(X,Y)){let b=null,bd=99;for(let v=-3;v<4;v++)for(let u=-3;u<4;u++)if(walk(X+u,Y+v)){const d=Math.hypot(X+u+.5-x,Y+v+.5-y);if(d<bd&&find(hero.x,hero.y,X+u+.5,Y+v+.5)){bd=d;b=[X+u+.5,Y+v+.5]}}if(!b)return;[x,y]=b}const p=find(hero.x,hero.y,x,y);if(!p){return}if(!then)p[p.length-1]=[x,y];hero.path=p;hero.then=then||null;if(!p.length&&then)then()}
@@ -67,6 +67,14 @@ document.addEventListener('gesturestart',e=>e.preventDefault());
 function input(dt){if(G.busy||!hero){$('act').hidden=true;near=null;return}if(going&&going.t.person){const t=going.t;if(!hero.path.length)going=null;else if(Math.hypot(t.x-hero.x,t.y-hero.y)<1.2){const f=going.f;going=null;hero.then=null;f()}}let x=(keys.ArrowRight||keys.KeyD?1:0)-(keys.ArrowLeft||keys.KeyA?1:0),y=(keys.ArrowDown||keys.KeyS?1:0)-(keys.ArrowUp||keys.KeyW?1:0);hero.push=0;if(x||y){hero.path=[];hero.then=null;const a=Math.atan2(x,y)+view.yaw,d=hero.sp*dt,nx=hero.x+Math.sin(a)*d,ny=hero.y+Math.cos(a)*d;hero.face=a;hero.push=1;if(walk(Math.floor(nx),Math.floor(hero.y)))hero.x=nx;if(walk(Math.floor(hero.x),Math.floor(ny)))hero.y=ny}
  let b=null,bd=9;for(const t of G.things){if(!t.vis)continue;const d=Math.hypot(t.x-hero.x,t.y-hero.y);if(d<t.near+.4&&d<bd){bd=d;b=t}}if(b!==near){near=b}$('act').hidden=!near;if(near)$('act').textContent=near.id==='guard'?'말 걸기':near.id==='stair'||near.id==='gate'?near.name:near.name+' 살펴보기';
  if(S.m==='lab'&&F('glyph')&&!F('office')&&hero.x>12&&hero.y<9)talk('office',()=>{S.f.office=1})}
+/* ----- 길 안내: 바닥의 발자국, 화면 가장자리의 화살표, 할 일을 누르면 걸어가기 ----- */
+let dots=[],gt=0;const target=()=>{const g=goal();if(!g)return null;const k=g[2]();if(k==='@note')return k;return G.things.find(t=>t.id===k&&t.on())||null};
+const spot=t=>{for(const[u,v]of[[0,0],[0,1],[1,0],[-1,0],[0,-1],[1,1],[-1,1],[1,-1],[-1,-1],[0,2],[2,0]]){const X=Math.floor(t.x)+.5+u,Y=Math.floor(t.y)+.5+v;if(walk(Math.floor(X),Math.floor(Y))){const p=find(hero.x,hero.y,X,Y);if(p)return p}}return null};
+function guide(dt){gt-=dt;const t=!G.busy&&target();const ar=$('arrow');if(!t||t==='@note'){ar.hidden=true;dots.forEach(d=>d.visible=false);return}
+ if(gt<=0){gt=.45;const p=spot(t);if(!dots.length||dots[0].parent!==scene){dots=Array.from({length:16},()=>{const m=new T.Mesh(new T.CircleGeometry(.12,4),new T.MeshBasicMaterial({color:0xffdc8a,transparent:true,depthWrite:false}));m.rotation.x=-Math.PI/2;scene.add(m);return m})}let i=0;if(p){let x=hero.x,y=hero.y,c=.8;for(const[a,b]of p){const d=Math.hypot(a-x,b-y);while(c<d&&i<dots.length){dots[i].position.set(x+(a-x)*c/d,.05,y+(b-y)*c/d);dots[i++].visible=true;c+=.72}c-=d;if(c<0)c=0;x=a;y=b}}for(;i<dots.length;i++)dots[i].visible=false}
+ dots.forEach((d,i)=>{d.material.opacity=Math.max(.12,.85-i*.045)*(.65+.35*Math.sin(G.now*5-i*.6))});
+ const s=toScreen(t.x,1,t.y),W=innerWidth,H=innerHeight,cx=W/2,cy=H*.48,off=s[0]<30||s[0]>W-30||s[1]<110||s[1]>H-90;ar.hidden=!off;if(off){const a=Math.atan2(s[1]-cy,s[0]-cx),k=Math.min((W/2-44)/Math.abs(Math.cos(a)||1e-6),(H*.34)/Math.abs(Math.sin(a)||1e-6));ar.style.transform=`translate(${cx+Math.cos(a)*k}px,${cy+Math.sin(a)*k}px)`;ar.firstElementChild.style.transform=`rotate(${a}rad)`;ar.lastElementChild.textContent=t.name}}
+$('goal').onclick=()=>{wake();if(G.busy)return;const t=target();sfx('tap');if(t==='@note')return note();if(t)use(t)};$('arrow').onclick=()=>$('goal').click();
 /* ----- 그림 이야기 ----- */
 function reel(L,id,then){G.busy++;const e=$('reel');e.hidden=false;let i=-1,lock=0;const nx=()=>{hush();i++;const s=L[i];if(!s){e.classList.add('out');setTimeout(()=>{e.hidden=true;e.classList.remove('out');G.busy--;then()},600);return}e.innerHTML=`<div class="pic ${s.z?'z':''}" style="background-image:url(img/${s.p}.webp${window.VER||''})"></div>${s.h?`<div class="big"><h1>${s.h}</h1><p>${s.s||''}</p></div>`:`<p class="cap">${s.t}</p>`}<button class="skip">${i<L.length-1?'건너뛰기':''}</button>`;say(id+'_'+i);e.querySelector('.skip').onclick=q=>{q.stopPropagation();i=L.length-1;nx()};lock=performance.now()};e.onclick=()=>{wake();if(performance.now()-lock>350)nx()};nx()}
 function ending(){S.f.end=1;save();reel(END,'end',()=>{$('title').hidden=false;$('hud').hidden=true;$('cont').hidden=true;$('tmsg').textContent='1장을 마쳤습니다. 2장에서 강화 참성단으로 갑니다.'})}
@@ -76,7 +84,7 @@ for(const t of['f_wood','f_marble','f_carpet','w_beige','w_green','x_books','x_w
 $('new').onclick=()=>{wake();start()};$('cont').onclick=()=>{wake();start(load())};if(load()&&!load().f.end)$('cont').hidden=false;else $('cont').hidden=true;
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&S&&hero&&!G.busy){S.p=S.m==='hall'&&!F('key')?null:[hero.x,hero.y];save()}});
 {const c=new T.RingGeometry(.2,.3,24);ping=new T.Mesh(c,new T.MeshBasicMaterial({color:0xfff0b0,transparent:true,depthWrite:false}));ping.rotation.x=-Math.PI/2;ping.t=0}
-resize();let lt=0,slow=0;function loop(t){requestAnimationFrame(loop);const raw=(t-lt)/1000||0,dt=Math.min(.05,raw);lt=t;if(!S||!hero)return;input(dt);if(ping.parent!==scene)scene.add(ping);ping.t=Math.max(0,ping.t-dt*2.2);ping.material.opacity=ping.t;ping.scale.setScalar(1.6-ping.t*.6);frame(dt);
+resize();let lt=0,slow=0;function loop(t){requestAnimationFrame(loop);const raw=(t-lt)/1000||0,dt=Math.min(.05,raw);lt=t;if(!S||!hero)return;input(dt);guide(dt);if(ping.parent!==scene)scene.add(ping);ping.t=Math.max(0,ping.t-dt*2.2);ping.material.opacity=ping.t;ping.scale.setScalar(1.6-ping.t*.6);frame(dt);
  if(raw<.3){slow=raw>.03?slow+1:Math.max(0,slow-.4);if(slow>50&&G.sharp>.55){G.sharp-=.15;slow=0;resize()}}}requestAnimationFrame(loop);
 // 검사용 손잡이
 window.CB={G,get S(){return S},start,use:id=>{const t=G.things.find(t=>t.id===id);if(t&&t.on())use(t);return!!t},talking:()=>!!talkQ,step(){if(!$('got').hidden)return $('got').querySelector('button').click();if(talkQ&&talkQ.full){clearInterval(talkQ.tm);talkQ.n=1e9;$('say').click()}},note,pos:()=>[hero.x,hero.y],put(x,y){hero.x=x;hero.y=y;hero.path=[]},view,go,info,goal:()=>{const g=goal();return g&&[g[0],g[2]()]},find,tickWorld:frame,foes:()=>foes};
