@@ -14,3 +14,14 @@ M=[f for f in A if re.match(r'^([a-z]+\.(js|css)|img/.*|voice/.*|flute/img/f_.*)
 stamp('index.html',M)
 for d in('dawn','flute'):
     if os.path.exists(d+'/index.html'):stamp(d+'/index.html',[f for f in A if re.match(rf'^({d}/([a-z]+\d?\.(js|css)|img/.*|voice/.*)|img/.*|(steps|war|army|acts|worldmap)\.js)$',f)])
+# 천부인은 모듈이라 불러오는 주소와 그림 주소(VER)에 함께 붙인다
+if os.path.exists('cheonbu/index.html'):
+    F=[f for f in A if re.match(r'^cheonbu/([a-z]+\.(js|css)|img/.*|voice/.*|lib/.*)$',f)];h=hashlib.sha1()
+    for f in sorted(F):
+        b=open(f,'rb').read()
+        if f.endswith('.js'):b=re.sub(rb'\?v=\w+',b'',b)
+        h.update(f.encode());h.update(b)
+    v=h.hexdigest()[:8]
+    for f in F:
+        if re.match(r'^cheonbu/[a-z]+\.js$',f):t=open(f).read();open(f,'w').write(re.sub(r"(from|import) '(\./(?!lib)[a-z]+\.js)(?:\?v=\w+)?'",lambda m:f"{m[1]} '{m[2]}?v={v}'",t))
+    p='cheonbu/index.html';t=open(p).read();t=re.sub(r'(src|href)="(game\.js|style\.css|voice/list\.js)(?:\?v=\w+)?"',lambda m:f'{m[1]}="{m[2]}?v={v}"',t);t=re.sub(r"<script>window\.VER='[^']*'</script>",'',t).replace('<script src="voice/list.js',f"<script>window.VER='?v={v}'</script><script src=\"voice/list.js",1);open(p,'w').write(t);print(p,'판',v,len(F),'파일')
