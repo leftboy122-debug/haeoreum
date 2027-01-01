@@ -1,11 +1,11 @@
 // 천부인 1장: 진행, 대화, 수첩, 숨기
-import {T,$,G,view,scene,cam,resize,build,frame,Person,thing,find,walk,sees,ground,toScreen,loaded,tex,lampOn,lamp,glow,info} from './core.js?v=769c8090';
-import {MAPS,stand} from './maps.js?v=769c8090';
-import {MAPS2} from './maps2.js?v=769c8090';
-import {CH,CLUE2,SAY2,WHO2} from './chapters.js?v=769c8090';
-import {WHO,CLUE,LINK,SAY,OPEN,END} from './story.js?v=769c8090';
-import * as PZ from './puzzles.js?v=769c8090';
-import {sfx,wake,music,say,hush,snd} from './sound.js?v=769c8090';
+import {T,$,G,view,scene,cam,resize,build,frame,Person,thing,find,walk,sees,ground,toScreen,loaded,tex,lampOn,lamp,glow,info} from './core.js?v=1e3011fc';
+import {MAPS,stand} from './maps.js?v=1e3011fc';
+import {MAPS2} from './maps2.js?v=1e3011fc';
+import {CH,CLUE2,SAY2,WHO2} from './chapters.js?v=1e3011fc';
+import {WHO,CLUE,LINK,SAY,OPEN,END} from './story.js?v=1e3011fc';
+import * as PZ from './puzzles.js?v=1e3011fc';
+import {sfx,wake,music,say,hush,snd} from './sound.js?v=1e3011fc';
 Object.assign(MAPS,MAPS2);Object.assign(CLUE,CLUE2);Object.assign(SAY,SAY2);Object.assign(WHO,WHO2);
 const X=()=>S&&S.ch>1?CH[S.ch]:null,MAXK='cheonbu-max',maxCh=()=>+(localStorage.getItem(MAXK)||1);
 const KEY='cheonbu-save';let S=null,hero=null,foes=[],sus=0;
@@ -27,7 +27,7 @@ $('say').onclick=()=>{const q=talkQ;if(!q)return;wake();if(q.n<q.full.length){cl
 /* ----- 단서와 수첩 ----- */
 function gain(k,then){if(has(k))return then();S.c.push(k);save();hud();const c=CLUE[k];sfx('clue');const e=$('got');e.hidden=false;e.innerHTML=`<div class="card"><small>${k[0]==='L'?'생각이 이어졌다':'새 단서'}</small><img src="img/i_${c.i}.webp${window.VER||''}" alt=""><h2>${c.n}</h2><p>${c.t}</p><span class="${c.k}">${c.k==='fact'?'실제 역사':'지어낸 이야기'}</span><button class="main">수첩에 적는다</button></div>`;e.querySelector('button').onclick=()=>{wake();sfx('tap');e.hidden=true;then()}}
 let pick=[];const TIP={L1:'「보랏빛 그림」의 글귀와, 곰 이야기가 실린 책.',L2:'「1926년의 사진」과, 오늘 밤 만난 사람.',L3:'「윤서옥의 일기」와, 그 여자가 찍힌 사진.',L4:'검은 코트의 「갈라진 고리 핀」과, 바위의 고래 그림.',L5:'「교수의 편지 묶음」과, 1장의 「따뜻한 찻잔」.',L6:'꿈에서 받은 「굽은 옥」과, 「할머니의 족보」.',L7:'「하나가 된 천부인」과, 늙지 않는 그 사람.'};
-function note(sel){if(talkQ)return;wake();sfx('tap');const e=$('note');G.busy=Math.max(1,G.busy);e.hidden=false;const L=[...(S.ch>1?[...S.c].reverse():S.c),...(S.f.guard1||S.ch>1?['guard']:[])],C=k=>k==='guard'?{n:'한 씨 할아버지',i:null,k:'made',t:'이 박물관의 야간 경비원. 언제부터 계셨는지 아는 사람이 없다. 허리에 작은 청동 방울을 달고 다닌다. 차를 잘 끓인다.'}:CLUE[k],c=sel&&C(sel);
+function note(sel){if(talkQ)return;wake();sfx('tap');const e=$('note');G.busy=Math.max(1,G.busy);e.hidden=false;const L=[...(S.ch>1?[...S.c].reverse():S.c),...(S.f.guard1||S.f.key||S.ch>1?['guard']:[])],C=k=>k==='guard'?{n:'한 씨 할아버지',i:null,k:'made',t:'이 박물관의 야간 경비원. 언제부터 계셨는지 아는 사람이 없다. 허리에 작은 청동 방울을 달고 다닌다. 차를 잘 끓인다.'}:CLUE[k],c=sel&&C(sel);
  e.innerHTML=`<div class="book"><header><h2>하람의 수첩</h2><button id="nx" aria-label="닫기">✕</button></header><p class="tip">${pick.length?`「${C(pick[0]).n}」와 이어질 단서를 고르세요.`:'단서를 누르면 자세히 볼 수 있습니다. 두 단서를 이으면 새로운 사실이 드러납니다.'}</p><div class="grid">${L.map(k=>`<button data-k="${k}" class="${pick.includes(k)?'pk':''} ${sel===k?'on':''}">${C(k).i?`<img src="img/i_${C(k).i}.webp${window.VER||''}" alt="">`:`<i style="background-image:url(img/p_guard.webp${window.VER||''})"></i>`}<span>${C(k).n}</span></button>`).join('')}</div>${c?`<div class="det"><h3>${c.n}</h3><p>${c.t}</p><em class="${c.k}">${c.k==='fact'?'실제 역사':'지어낸 이야기'}</em><button class="main" id="nl">이 단서를 잇는다</button></div>`:''}<div class="foot"><button class="ghost" id="ns">소리 ${snd.s?'끄기':'켜기'}</button><button class="ghost" id="nr">처음부터</button></div></div>`;
  $('nx').onclick=()=>{pick=[];e.hidden=true;G.busy=0;sfx('tap');hud()};$('ns').onclick=()=>{snd.s=snd.m=!snd.s;note(sel)};let sure=0;$('nr').onclick=()=>{if(!sure++){$('nr').textContent='정말 처음부터 할까요?';return}localStorage.removeItem(KEY);location.reload()};
  e.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k;if(pick.length===1&&pick[0]!==k){const r=(X()?X().links:LINK)[[pick[0],k].sort().join('+')];if(r&&!has(r)){pick=[];e.hidden=true;G.busy=0;sfx('win');return talk(r,()=>{S.f[r]=1;save();hud();const c=X();if(c){if(c.after&&c.after[r])run(c.after[r])}else if(r==='L2')ending()})}sfx('no');pick=[];note(k);S.miss=(S.miss||0)+1;const gl=goal();e.querySelector('.tip').textContent=r?'이미 이어 본 단서입니다.':S.miss%2===0&&gl&&TIP[gl[0]]?'실마리: '+TIP[gl[0]]:'두 단서는 이어지지 않는다. 다른 짝을 찾아보자.';return}note(k)});
