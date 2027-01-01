@@ -1,6 +1,6 @@
 // 2~6장의 무대
-import {T,scene,G,box,cyl,mat,glow,pool,lamp,block,tex} from './core.js?v=f8806daa';
-import {stand,desk,shelf,vitrine,pillar,plant,bench,stoneLamp,tree,rock,pagoda,door,reed,plantPic} from './maps.js?v=f8806daa';
+import {T,scene,G,box,cyl,mat,glow,pool,lamp,block,tex} from './core.js?v=769c8090';
+import {stand,desk,shelf,vitrine,pillar,plant,bench,stoneLamp,tree,rock,pagoda,door,reed,plantPic} from './maps.js?v=769c8090';
 const grp=()=>{const g=new T.Group();scene.add(g);return g},K=(c,o)=>mat('k'+c,{c,...o}),TL=(m,k)=>(m.userData.tile=k,m),ST=()=>TL(mat('al',{t:'w_altar'}),1.5),CL=()=>TL(mat('cf',{t:'w_cliff'}),2.4);
 const boulder=(x,y,s=1,tall=1)=>{const m=new T.Mesh(new T.DodecahedronGeometry(.62*s,0),CL());m.position.set(x+.5,.3*s,y+.5);m.scale.set(1.1,tall,1);m.rotation.set(0,x*3+y,.2);scene.add(m);block(x,y,1,1,tall>1?1:0)};
 const cairn=(x,y,n=5)=>{const g=grp();for(let i=0;i<n;i++){const s=.62-i*.1;const m=new T.Mesh(new T.DodecahedronGeometry(s*.62,0),ST());m.position.set(x+.5,.2+i*.34,y+.5);m.scale.y=.55;m.rotation.y=i*2;g.add(m)}block(x,y)};

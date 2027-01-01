@@ -1,11 +1,11 @@
 // 천부인 1장: 진행, 대화, 수첩, 숨기
-import {T,$,G,view,scene,cam,resize,build,frame,Person,thing,find,walk,sees,ground,toScreen,loaded,tex,lampOn,lamp,glow,info} from './core.js?v=f8806daa';
-import {MAPS,stand} from './maps.js?v=f8806daa';
-import {MAPS2} from './maps2.js?v=f8806daa';
-import {CH,CLUE2,SAY2,WHO2} from './chapters.js?v=f8806daa';
-import {WHO,CLUE,LINK,SAY,OPEN,END} from './story.js?v=f8806daa';
-import * as PZ from './puzzles.js?v=f8806daa';
-import {sfx,wake,music,say,hush,snd} from './sound.js?v=f8806daa';
+import {T,$,G,view,scene,cam,resize,build,frame,Person,thing,find,walk,sees,ground,toScreen,loaded,tex,lampOn,lamp,glow,info} from './core.js?v=769c8090';
+import {MAPS,stand} from './maps.js?v=769c8090';
+import {MAPS2} from './maps2.js?v=769c8090';
+import {CH,CLUE2,SAY2,WHO2} from './chapters.js?v=769c8090';
+import {WHO,CLUE,LINK,SAY,OPEN,END} from './story.js?v=769c8090';
+import * as PZ from './puzzles.js?v=769c8090';
+import {sfx,wake,music,say,hush,snd} from './sound.js?v=769c8090';
 Object.assign(MAPS,MAPS2);Object.assign(CLUE,CLUE2);Object.assign(SAY,SAY2);Object.assign(WHO,WHO2);
 const X=()=>S&&S.ch>1?CH[S.ch]:null,MAXK='cheonbu-max',maxCh=()=>+(localStorage.getItem(MAXK)||1);
 const KEY='cheonbu-save';let S=null,hero=null,foes=[],sus=0;

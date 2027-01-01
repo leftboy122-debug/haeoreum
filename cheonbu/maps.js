@@ -1,5 +1,5 @@
 // 무대 셋: 연구동, 전시실, 뜰
-import {T,scene,G,box,cyl,mat,glow,pool,lamp,block,tex,hole,shadT} from './core.js?v=f8806daa';
+import {T,scene,G,box,cyl,mat,glow,pool,lamp,block,tex,hole,shadT} from './core.js?v=769c8090';
 const M_=(c,o)=>mat('k'+c,{c,...o}),WD=()=>mat('wd',{t:'x_wood'}),MT=()=>mat('mt',{t:'x_metal'}),grp=()=>{const g=new T.Group();scene.add(g);return g};
 /* 물건을 그림으로 세워 둔다 */
 export function stand(n,x,y,z,s){const m=new T.Sprite(new T.SpriteMaterial({map:tex('i_'+n),alphaTest:.3}));m.position.set(x,y,z);m.scale.set(s,s,1);scene.add(m);const f=()=>{const i=m.material.map.image;if(i&&i.width)m.scale.set(s*Math.min(1,i.width/i.height),s*Math.min(1,i.height/i.width),1);else setTimeout(f,80)};f();return m}

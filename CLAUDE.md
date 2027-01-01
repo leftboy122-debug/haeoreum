@@ -100,4 +100,9 @@ python3 tools/pack.py merge
 - 지킬 것: 다빈치 코드와 라그나로크의 인물, 줄거리, 그림을 가져오지 않는다. 단서마다 `k`로 실제 역사(fact)와 지어낸 이야기(made)를 구분해 보여 준다. 실제 종교와 단체를 악당으로 쓰지 않는다.
 - `core.js` 입체 무대(three.js, `lib/`)와 종이 인형, 길찾기. `maps.js` 무대 셋. `story.js` 대본과 단서, `LINK`는 수첩에서 이어지는 짝. `puzzles.js` 수수께끼 넷. `game.js` 진행(`GOAL` 순서가 할 일). `sound.js` 음악과 녹음.
 - 사람 시트는 5방향 x 4동작(`art-src/s_*.webp`, 자홍 바탕). 묶기: `python3 tools/pack_cb.py`. 녹음 이름은 `대본이름_번호.mp3`라 대사를 끼워 넣으면 번호가 밀린다. 하람 목소리 견본은 `art-src/ref_haram.mp3`.
+- 2~6장은 `chapters.js`가 정한다: `goals`(깃발, 할 일, 갈 곳), `th`(살펴볼 것과 `do` 차례), `links`(수첩 짝), `foes`(숨기). 무대는 `maps2.js`. 새 수수께끼는 `puzzles.js`의 order, tiles, beam, bells, lamps, dial, dots이고 값만 준다. 빛 판은 `beams.js`(답이 있는 것만 골라 둠).
+- 줄기: 2장 마니산(방울, 증조할머니 윤서옥) → 3장 반구대(칼, 범의 후손 범이수) → 4장 첨성대(교수의 배신) → 5장 태백산(웅녀의 꿈, 하람이 마지막 후손) → 6장 박물관(환웅의 정체, 끝맺음 둘).
+- 저장에 `ch`가 장 번호다. 없으면 1장. 열린 장은 `cheonbu-max`.
+- 플레이어는 반드시 다음에 갈 곳을 알아야 한다: 할 일 단추를 누르면 걸어가고(`guide`, `target`), 바닥에 길이 보이고, 수수께끼는 눈대중으로 맞으면 풀린다.
+- **진행이 되는지는 손으로 하는 검사로 본다: `node cheonbu/test/hand.js 장번호`** (0은 1장 처음부터). 순간 이동이나 코드로 푸는 검사는 진짜 막힘을 놓친다.
 - 검사: `node cheonbu/test/play.js`(처음부터 끝까지), `touch.js`(터치, 숨기 난이도), `shot.js`(화면). 서버 8123번.
