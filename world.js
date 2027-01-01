@@ -137,7 +137,7 @@ function makeSea(){const W=110,H=76,m=newMap('sea',W,H,4242,{g:'#9db866',p:'#e2c
  for(let i=0;i<260;i++){const x=r()*W|0,y=r()*H|0;if(m.g[y*W+x]===0&&!m.objs.some(o=>Math.hypot(o.x/T-x,o.y/T-y)<4&&!o.sh))tree(m,r,x<30?5:x>72?6:r()*5|0,x,y)}
  m.exits.forEach(e=>{e.sp=[(e.x+1)*T+12+near[e.port][0]*T*3,(e.y+1)*T+12+near[e.port][1]*T*3]});m.max=22;m.sp=[25,42,2];return m}
 function makeTrial(t){const m=newMap('trial',26,26,900+t,{g:'#4a4a68',p:'#8a86a8',f:'#8f8bb0',wall:'#4d4a6e',w:'#38406e'},3);fillR(m,3,4,20,18,5);m.floor=1;m.dark=.35;m.name='승급의 시련';for(const[x,y]of[[5,7],[20,7],[5,18],[20,18]]){m.b[y*26+x]=1;obj(m,'pilT',()=>PROP.pillar(0,'#a8a4cc'),x*T+12,y*T+20,{sh:9,glow:'#bcd4ff'})}m.spawn=[13*T,20*T];m.end=[13*T,9*T];m.lv=99+t*12;m.sp=[];m.max=0;return m}
-const buildMap=t=>applyEdits(baseMap(t)),baseMap=t=>t.k==='town'?makeTown(t.c):t.k==='room'?makeRoom(t.c,t.h):t.k==='field'?makeField(t.c):t.k==='dun'?makeDun(t.c,t.d,t.f):t.k==='sea'?makeSea():makeTrial(t.t);
+let buildMap=t=>applyEdits(baseMap(t)),baseMap=t=>t.k==='town'?makeTown(t.c):t.k==='room'?makeRoom(t.c,t.h):t.k==='field'?makeField(t.c):t.k==='dun'?makeDun(t.c,t.d,t.f):t.k==='sea'?makeSea():makeTrial(t.t);
 function chunk(m,x,y){const k=x+','+y;let c=m.chunks.get(k);if(!c){c=paintChunk(m,x,y);m.chunks.set(k,c)}return c}
 // 길찾기: 목표에서 거리를 퍼뜨린다
 function flow(m,tx,ty){const D=new Int16Array(m.w*m.h).fill(-1),q=[ty*m.w+tx];D[q[0]]=0;for(let i=0;i<q.length;i++){const a=q[i],x=a%m.w,y=a/m.w|0;for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const X=x+dx,Y=y+dy,b=Y*m.w+X;if(pass(m,X,Y)&&D[b]<0){D[b]=D[a]+1;q.push(b)}}}return D}
