@@ -5,7 +5,7 @@
 - 사용자는 한국어로 이야기한다. 답과 게임 글, 커밋 글은 한국어로 쓴다.
 - 빌드 단계가 없다. `main`에 바로 올린다. PR은 사용자가 달라고 할 때만 만든다.
 - 옛 저장이 계속 열려야 한다. 저장 칸을 새로 만들면 값이 없을 때도 돌아가게 한다 (`ui.js`의 `valid`, `newSave`).
-- 모든 파일이 한 전역 공간을 쓴다. 새 이름이 겹치지 않는지 확인한다. 순서: data, story, art, atlas, (atlas2), army, sprites, world, fx, gods, game, bgm, scene, edit, ui, steps, war.
+- 모든 파일이 한 전역 공간을 쓴다. 새 이름이 겹치지 않는지 확인한다. 순서: data, story, art, atlas, (atlas2), army, sprites, world, fx, gods, game, bgm, scene, edit, ui, steps, war, acts, worldmap.
 
 ## 올리기 전
 ```bash
@@ -78,6 +78,10 @@ python3 tools/pack.py merge
 - 이야기는 게임마다 `story.js`에 있다: 본편 15장 60개, 2탄 15장 58개, 3탄 18장 90개. `CHAP`은 장 이름, `ST`는 한 줄이 퀘스트 하나다. 일의 꼴: `t` 사람 만나기, `h` 들에서 사냥, `f`+`n` 성 안에서 찾기, `d` 굴 우두머리, `w` 큰 싸움터. `sc`가 있으면 마친 뒤 그 장면이 나온다.
 - 퀘스트를 끼워 넣거나 빼면 저장이 어긋난다. 그때는 `STEPV`를 올리고 `STEPMAP`을 옛 번호에서 새 번호로 잇는 표로 바꾼다. 늘어나기 전 저장은 `steps.js`의 `begin`이 옮긴다. 시험: `node tools/test/save.js`.
 - 싸움터는 `WARS`: `push`는 깃발을 빼앗으며 밀기, `hold`는 `sec`초 버티기, `al` 우리 군사, `fo` 적, `boss` 적장. 진 뒤에는 다시 할 수 있고, 지도에서 지난 싸움을 다시 한다.
+- 들에서 하는 일은 `acts.js`에 있다: `u` 이름난 적(`sp` 몸), `g` 지키며 걷기(`gn` 사람 수), `l` 불 밝히기(`n`곳). 자동 사냥도 이 일을 알아서 한다.
+- 싸움터마다 다른 점은 `WARS`의 칸으로 정한다: `mood`(빛깔, 날씨, 밤, 연기), `fire` 불화살 간격, `siege` 공성차, `rally` 반격 횟수(`rn`, `rs` 말), `civ` 피난민, `horse` 깃발마다 기병, `fog` 안개, `wall` 성벽 자리. 새 싸움은 서로 겹치지 않게 섞는다.
+- 그림 지도는 `worldmap.js`, 그림은 `img/worldmap.webp`. 성을 더하면 `MAPAT`에 자리(백분율)를 적는다.
+- 이야기를 듣는 퀘스트에서 사람은 마친 뒤의 말(`x`)을 제 말로 한다. `b`는 할 일 안내라 사람 입으로 나오지 않는다. 장면 `x번호`는 늘린 퀘스트의 장면이다.
 - 처음부터 끝까지 해 보기: `node tools/test/play.js 시작,끝 폴더`(폴더는 `.`, `dawn`, `flute`). 레벨 흐름: `node tools/test/level.js 폴더`.
 
 ## 3탄 「만파식적」 (`flute/`)

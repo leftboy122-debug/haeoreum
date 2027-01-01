@@ -13,4 +13,4 @@ def stamp(page,F):
 M=[f for f in A if re.match(r'^([a-z]+\.(js|css)|img/.*|voice/.*|flute/img/f_.*)$',f)]
 stamp('index.html',M)
 for d in('dawn','flute'):
-    if os.path.exists(d+'/index.html'):stamp(d+'/index.html',[f for f in A if re.match(rf'^({d}/([a-z]+\d?\.(js|css)|img/.*|voice/.*)|img/.*|(steps|war|army)\.js)$',f)])
+    if os.path.exists(d+'/index.html'):stamp(d+'/index.html',[f for f in A if re.match(rf'^({d}/([a-z]+\d?\.(js|css)|img/.*|voice/.*)|img/.*|(steps|war|army|acts|worldmap)\.js)$',f)])
