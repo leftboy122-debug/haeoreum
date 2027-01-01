@@ -6,7 +6,7 @@ exec(src[:src.index("PART=sys.argv[1]")]);D=ROOT+'/flute';os.chdir(D+'/art-src')
 grid0=grid
 def grid(n,c,r):
     S=grid0(n,c,r)
-    return S if n in('z1','y2','y4','y5') else {k:(spill(v[0],1),*v[1:]) for k,v in S.items()}
+    return S if n in('z1','y1','y2','y4','y5','g1') else {k:(spill(v[0],1),*v[1:]) for k,v in S.items()}
 def done(tag):
     global AT
     json.dump(AT,open(f'part_{tag}.json','w'));AT={}
