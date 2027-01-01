@@ -43,6 +43,11 @@ python3 tools/pack.py merge
 - `S.horse`는 말을 가졌는지, `S.hon`은 저절로 탈지, `P1.ride`는 지금 탔는지다 (`game.js`의 `canRide`, `horseTick`). 그림은 `rideSpr`이 말(`H..`)과 사람(`R..`)을 안장에 맞춰 겹친다. 묶음은 `ride`, 원본은 `horse`, `horse2`, `ridem`, `ridef`.
 - 전투 중 걸음은 무기를 쥔 `w` 원본에서 뽑은 `..k` 그림이다. 확인: `node tools/test/ride.js`, 결과는 `tools/test/out/ride.png`.
 
+## 그믐왕
+- 최종 악당은 땅 밑의 대왕이다. 뿔 왕관, 엄니 난 검은 탈, 갈라진 흑요석 몸, 어깨의 깨진 북, 보랏빛 불. 정체는 북장이(딸의 아버지)다. 기준 그림은 `art-src/kingn`이다. 갓 쓴 그림자(`Cmer0`)는 아침을 사들이는 부하 상인이다.
+- 14장과 15장의 던전 마지막 층에서 나온다 (`game.js`의 `enter`, `kingAct`). 그림은 `m59`, 묶음은 `king`. 등장 장면은 `king1`, `king2`. 시험: `node tools/test/king.js`.
+- 그의 목소리 `open_4`, `c1_2`는 낮춘 소리를 겹쳐 만들었다.
+
 ## 음악
 - `bgm.js`가 코드로 작곡하고 연주한다. 곡 이름의 첫 글자가 곳이다: `t` 성, `f` 들, `d` 던전, `b` 보스, `s` 바다, `r` 시련, `c` 이야기 장면. 뒤의 번호가 씨앗이라 같은 곳은 늘 같은 곡이다.
 - 나라의 음계, 장단, 악기는 `NB`에 있다. `node tools/test/bgm.js t0,d3`은 곡의 크기를 재고 `tools/test/out/bgm_*.wav`로 남긴다.

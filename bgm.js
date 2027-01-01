@@ -43,6 +43,7 @@ function compose(key){let G=SONG.get(key);if(G)return G;const ty=key[0],id=+key.
  if(ty==='f'){q*=.86;dv=.5;dens=.85;L=P([B.L,B.L,'dae','hae']);S=P(['geom',B.S]);root*=2**(P([0,-2,5])/12)}
  if(ty==='d'){sc=P([[0,1,5,7,10],[0,3,5,6,10],[0,1,5,7,8],[0,2,3,7,8]]);root=P([110,116.5,123.5,130.8,98]);n=P([8,12]);q=P([.34,.38,.42])*(n===12?.72:1);L=P(['bell','dae','geom','hae']);S=P(['bell','geom']);dr=n===8?P(['b.......','b..b....','g.....d.']):P(['b...........','b..b........','g.....d.....']);dens=.42;pad=1;dv=.34;lv=.42}
  if(ty==='b'){sc=[0,1,5,7,10];root=B.r/1.5;n=8;q=.158;L='hae';S='geom';dr=P(['b.bdb.bd','bdb.bdbd','b.dbb.db']);dens=1;pad=1;dv=.72;lv=.55}
+ if(ty==='k'){sc=[0,1,3,6,7];root=id===2?69.3:73.4;n=8;q=id===2?.148:.165;L='hae';S='geom';dr='bbdb.bbd';dens=1;pad=1;dv=.9;lv=.6}
  if(ty==='s'){sc=[0,2,5,7,9];root=174.6;n=12;q=.2;L='dae';S='gaya';dr='g..s..g..s..';pad=1;dv=.26}
  if(ty==='r'){sc=[0,3,5,7,10];root=130.8;n=8;q=.19;L='hae';S='geom';dr='b..bb.d.';pad=1;dv=.6}
  if(ty==='c'){const M_=[{sc:[0,2,4,7,9],root:196,n:12,q:.23,L:'dae',S:'gaya',dr:'............',pad:1},{sc:[0,1,5,6,10],root:98,n:8,q:.42,L:'bell',S:'geom',dr:'b.......',pad:1,dens:.35},{sc:[0,2,4,7,9],root:220,n:8,q:.24,L:'hae',S:'gaya',dr:'b...b.d.',pad:1,dens:.85},{sc:[0,3,5,7,10],root:164.8,n:12,q:.26,L:'gaya',S:'dae',dr:'............',pad:1,dens:.55},{sc:[0,2,5,7,9],root:174.6,n:12,q:.2,L:'gaya',S:'dae',dr:'g..d.dg.g.d.',pad:0,dens:.75}][id%5];({sc,root,n,q,L,S,dr,pad}=M_);dens=M_.dens||.6;dv=.34;lv=.5}
@@ -59,7 +60,7 @@ function playStep(G,s,t,o){const n=G.n,b=s%n,ch=G.dr[b%G.dr.length],lp=Math.floo
 /* ---------- 지금 어디인가 ---------- */
 const SCMOOD={night:1,cave:1,market:1,temple:1,palace:3,water:3,river:4,snow:3,sea:3,village:4,gate:4,morning:0,mount:0,forge:2,gate0:2};
 let BG={key:'',s:0,t:0,bus:null},forceK=null;
-function wantSong(){if(forceK)return forceK;if(typeof CUT!=='undefined'&&CUT){const s=CUT.L[CUT.i];return s?'c'+(s.h&&!s.t?2:s.mo!=null?s.mo:s.pic?1:s.r?(s.dim?1:0):SCMOOD[s.bg]??0):BG.key}if(!S||!M)return'c0';if(M.indoor&&BG.key[0]==='t')return BG.key;const bs=mobs.find(m=>m.boss&&!m.dead&&m.in&&m.ag);if(bs)return'b'+(M.c!=null?CASTLES[M.c].ni:3);if(M.k==='sea')return's0';if(M.k==='trial')return'r0';if(M.k==='dun')return'd'+(M.c*6+(M.d||0));if(M.k==='field')return'f'+M.c;return't'+(M.c||0)}
+function wantSong(){if(forceK)return forceK;if(typeof CUT!=='undefined'&&CUT){const s=CUT.L[CUT.i];return s?'c'+(s.h&&!s.t?2:s.mo!=null?s.mo:s.pic?1:s.r?(s.dim?1:0):SCMOOD[s.bg]??0):BG.key}if(!S||!M)return'c0';if(M.indoor&&BG.key[0]==='t')return BG.key;const bs=mobs.find(m=>m.boss&&!m.dead&&m.in&&m.ag);if(bs&&bs.king)return'k'+bs.king;if(bs)return'b'+(M.c!=null?CASTLES[M.c].ni:3);if(M.k==='sea')return's0';if(M.k==='trial')return'r0';if(M.k==='dun')return'd'+(M.c*6+(M.d||0));if(M.k==='field')return'f'+M.c;return't'+(M.c||0)}
 function song(){}
 let hold='';let holdT=0;
 function music(){if(!AC||AC.state!=='running'||!mus)return;const T=AC.currentTime;if(!snd.m){if(BG.bus){BG.bus.gain.cancelScheduledValues(T);BG.bus.gain.setTargetAtTime(0,T,.1);BG.bus=null;BG.key=''}return}

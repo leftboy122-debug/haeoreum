@@ -259,8 +259,11 @@ if PART=='cast':                                           # 이야기 장면에
         A,B=grid(f'shop{v}',8,2),grid(f'shopb{v}',8,2)
         for k in(['lord','smith','ride','rise','sail','shrine']):
             n=KD_.index(k);c=divmod(n,8);big(f'C{k}{v}',A[c][0],520,9);big(f'C{k}{v}_1',B[c][0],520*B[c][0].shape[0]/A[c][0].shape[0],9)
-    S=grid('x17',4,3)
-    for c in(0,1,2,3):big(f'Cking{c}',S[(2,c)][0],560,9)
+    S=grid('x17',4,3);big('Cmer0',S[(2,0)][0],520,9)
+    S=grid('kingn',2,2);K0=S[(0,0)][0].shape[0]
+    for c in range(4):a=S[divmod(c,2)][0];big(f'Cking{c}',a,760*a.shape[0]/K0,9)
+    S=grid('reveal',2,1)
+    for c in range(2):big(f'Cold{c}',S[(0,c)][0],620 if c==0 else 480,9)
     sheet('cast',it,2048,84)
     for j in range(6):
         for g in 'mf':
@@ -276,7 +279,7 @@ if PART=='drum':                                           # 북과 북을 찢�
     for n in range(4):
         a=S[divmod(n,2)][0];z=min(1,820/a.shape[0]);im=small(img(a),z);it.append((f'KT{n}',im,im.width/2,im.height,9))
     sheet('rip',it,1900,86)
-    for n in(1,2):t=Image.open(find(f'dark{n}')).convert('RGB');t.thumbnail((1200,2100));t.save(f'{OUT}/dark{n}.webp',quality=84,method=6);print(n,t.size)
+    for n,o in((1,'dark1'),(2,'dark2'),(3,'throne')):t=Image.open(find('dark1b' if n==1 else o)).convert('RGB');t.thumbnail((1200,2100));t.save(f'{OUT}/{o}.webp',quality=84,method=6);print(n,t.size)
 if PART=='ride':                                           # 말과 말 탄 사람. 기준점은 말은 안장, 사람은 엉덩이
     it=[];S=grid('horse',4,3);P=3.4;HT=62
     hs=np.median([S[(0,c)][0].shape[0] for c in range(4)])
@@ -293,6 +296,11 @@ if PART=='ride':                                           # 말과 말 탄 사�
             for r,d in enumerate('dsu'):
                 a=S[(r,j)][0];im=small(img(a),k);cx=feet(a)-(.13*a.shape[0] if d=='s' else 0);it.append((f'R{j}{g}{d}',im,cx*k,im.height*.69,P))
     sheet('ride',it,2000,86)
+if PART=='king':                                           # 싸우는 그믐왕
+    it=[];S=grid('kingb',3,2);a0=S[(0,0)][0];k=4*128/a0.shape[0]
+    def md(im):v=np.where(np.asarray(im)[...,3]>90)[1];return float(np.median(v))
+    for n,(key,c) in enumerate([('m59',0),('m59_0',1),('m59_1',2),('m59_2',3),('m59_3',4),('m59_r',5)]):im=small(img(S[divmod(c,3)][0]),k);it.append((key,im,md(im),im.height,4))
+    sheet('boss4',it,2048,86)
 if PART=='merge':
     import glob
     for f in sorted(glob.glob('part_*.json')):AT.update(json.load(open(f)))
