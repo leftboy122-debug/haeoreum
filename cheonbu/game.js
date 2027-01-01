@@ -1,9 +1,9 @@
 // 천부인 1장: 진행, 대화, 수첩, 숨기
-import {T,$,G,view,scene,cam,resize,build,frame,Person,thing,find,walk,sees,ground,toScreen,loaded,tex,lampOn,lamp,glow,info} from './core.js?v=a27865b0';
-import {MAPS,stand} from './maps.js?v=a27865b0';
-import {WHO,CLUE,LINK,SAY,OPEN,END} from './story.js?v=a27865b0';
-import * as PZ from './puzzles.js?v=a27865b0';
-import {sfx,wake,music,say,hush,snd} from './sound.js?v=a27865b0';
+import {T,$,G,view,scene,cam,resize,build,frame,Person,thing,find,walk,sees,ground,toScreen,loaded,tex,lampOn,lamp,glow,info} from './core.js?v=2d18dd02';
+import {MAPS,stand} from './maps.js?v=2d18dd02';
+import {WHO,CLUE,LINK,SAY,OPEN,END} from './story.js?v=2d18dd02';
+import * as PZ from './puzzles.js?v=2d18dd02';
+import {sfx,wake,music,say,hush,snd} from './sound.js?v=2d18dd02';
 const KEY='cheonbu-save';let S=null,hero=null,foes=[],sus=0;
 const F=k=>S.f[k],has=k=>S.c.includes(k);
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};const load=()=>{try{const s=JSON.parse(localStorage.getItem(KEY));return s&&s.v===1?s:null}catch(e){return null}};
