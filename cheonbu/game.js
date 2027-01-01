@@ -1,9 +1,9 @@
 // 천부인 1장: 진행, 대화, 수첩, 숨기
-import {T,$,G,view,scene,cam,resize,build,frame,Person,thing,find,walk,sees,ground,toScreen,loaded,tex,lampOn,lamp,glow,info} from './core.js?v=2d18dd02';
-import {MAPS,stand} from './maps.js?v=2d18dd02';
-import {WHO,CLUE,LINK,SAY,OPEN,END} from './story.js?v=2d18dd02';
-import * as PZ from './puzzles.js?v=2d18dd02';
-import {sfx,wake,music,say,hush,snd} from './sound.js?v=2d18dd02';
+import {T,$,G,view,scene,cam,resize,build,frame,Person,thing,find,walk,sees,ground,toScreen,loaded,tex,lampOn,lamp,glow,info} from './core.js?v=1d09f9be';
+import {MAPS,stand} from './maps.js?v=1d09f9be';
+import {WHO,CLUE,LINK,SAY,OPEN,END} from './story.js?v=1d09f9be';
+import * as PZ from './puzzles.js?v=1d09f9be';
+import {sfx,wake,music,say,hush,snd} from './sound.js?v=1d09f9be';
 const KEY='cheonbu-save';let S=null,hero=null,foes=[],sus=0;
 const F=k=>S.f[k],has=k=>S.c.includes(k);
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};const load=()=>{try{const s=JSON.parse(localStorage.getItem(KEY));return s&&s.v===1?s:null}catch(e){return null}};
@@ -71,7 +71,8 @@ function input(dt){if(G.busy||!hero){$('act').hidden=true;near=null;return}if(go
 function reel(L,id,then){G.busy++;const e=$('reel');e.hidden=false;let i=-1,lock=0;const nx=()=>{hush();i++;const s=L[i];if(!s){e.classList.add('out');setTimeout(()=>{e.hidden=true;e.classList.remove('out');G.busy--;then()},600);return}e.innerHTML=`<div class="pic ${s.z?'z':''}" style="background-image:url(img/${s.p}.webp${window.VER||''})"></div>${s.h?`<div class="big"><h1>${s.h}</h1><p>${s.s||''}</p></div>`:`<p class="cap">${s.t}</p>`}<button class="skip">${i<L.length-1?'건너뛰기':''}</button>`;say(id+'_'+i);e.querySelector('.skip').onclick=q=>{q.stopPropagation();i=L.length-1;nx()};lock=performance.now()};e.onclick=()=>{wake();if(performance.now()-lock>350)nx()};nx()}
 function ending(){S.f.end=1;save();reel(END,'end',()=>{$('title').hidden=false;$('hud').hidden=true;$('cont').hidden=true;$('tmsg').textContent='1장을 마쳤습니다. 2장에서 강화 참성단으로 갑니다.'})}
 /* ----- 시작 ----- */
-function start(s){S=s||{v:1,f:{},c:[],m:'lab'};$('title').hidden=true;$('hud').hidden=false;const go_=()=>{$('fade').className='on';stage(S.m,S.p);loaded().then(()=>{$('fade').className='';if(!s)talk('begin');else hud();if(S.m==='lab'&&F('uv')&&G.uv)G.uv.visible=false})};s?go_():reel(OPEN,'open',go_)}
+function start(s){S=s||{v:1,f:{},c:[],m:'lab'};$('title').hidden=true;$('hud').hidden=false;const go_=()=>{G.busy=1;$('fade').className='on';$('fade').textContent='';const sl=setTimeout(()=>$('fade').textContent='불러오는 중',900);stage(S.m,S.p);loaded().then(()=>{clearTimeout(sl);$('fade').textContent='';G.busy=0;$('fade').className='';if(!s)talk('begin');else hud();if(S.m==='lab'&&F('uv')&&G.uv)G.uv.visible=false})};s?go_():reel(OPEN,'open',go_)}
+for(const t of['f_wood','f_marble','f_carpet','w_beige','w_green','x_books','x_wood','x_metal','x_window'])tex(t,1);for(const t of['s_haram','s_guard','i_mirror','i_uv'])tex(t);
 $('new').onclick=()=>{wake();start()};$('cont').onclick=()=>{wake();start(load())};if(load()&&!load().f.end)$('cont').hidden=false;else $('cont').hidden=true;
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&S&&hero&&!G.busy){S.p=S.m==='hall'&&!F('key')?null:[hero.x,hero.y];save()}});
 {const c=new T.RingGeometry(.2,.3,24);ping=new T.Mesh(c,new T.MeshBasicMaterial({color:0xfff0b0,transparent:true,depthWrite:false}));ping.rotation.x=-Math.PI/2;ping.t=0}
