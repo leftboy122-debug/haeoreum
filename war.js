@@ -7,6 +7,8 @@ function makeWar(id){const w=WARS[id],L=w.L,m=newMap('war',WW,WH,4000+Object.key
  if(w.shore)for(let x=0;x<WW;x++)fillR(m,x,0,1,5+Math.round(1.5*Math.sin(x/7)),2);
  const put=(k,x,y,o={})=>{if(G_(m,x,y)===2)return;m.b[y*WW+x]=1;obj(m,k,()=>(PROP[k.replace(/\d+$/,'')]||PROP.flag)(+(k.match(/\d+$/)||[0])[0]),x*T+12,y*T+20,{sh:10,...o})};
  const fa=w.fa??3,ff=w.ff??2;for(const y of[6,11,25,30]){put('flag'+fa,5,y);put('flag'+ff,WW-6,y)}for(const y of[9,27]){put('tower',8,y);blockR(m,7,y-1,3,2);put('tower',WW-9,y);blockR(m,WW-10,y-1,3,2)}for(const[x,y]of[[12,7],[12,29],[WW-13,7],[WW-13,29]])put('beacon',x,y);
+ // 군막, 부서진 운제와 투석기, 떠밀려 온 배 (그림이 있는 게임만)
+ if(ART.ptent){Object.assign(PMAP,{tent:'ptent',siege:'psiege',cata:'pcata',wship:'pwship'});const pp=(k,x,y,bw)=>{if(G_(m,x,y)===2&&k!=='wship')return;blockR(m,x-(bw>>1),y-1,bw,2);obj(m,k,()=>PROP.flag(fa),x*T+12,y*T+20,{sh:0})};for(const[x,y]of[[9,13],[15,26],[9,23]])pp('tent',x,y,4);for(const[x,y]of[[WW-9,13],[WW-15,26],[WW-9,23]])pp('tent',x,y,4);pp('cata',24,9,4);pp('cata',WW-24,27,4);pp('siege',44,26,4);pp('siege',66,9,4);if(w.shore){pp('wship',36,7,7);pp('wship',62,7,7)}}
  if(w.gate!=null){obj(m,'gate'+w.gate,()=>gate(w.gate),3*T,21*T,{sh:0})}if(w.gate2!=null){obj(m,'gate'+w.gate2,()=>gate(w.gate2),(WW-3)*T,21*T,{sh:0})}
  m.banners=[30,52,74].map((x,i)=>({x:x*T,y:(18+Math.round(2.4*Math.sin(x/11)))*T,side:w.mode==='hold'?1:0,i}));
  for(let i=0;i<330;i++){const x=2+(r()*(WW-4)|0),y=1+(r()*(WH-2)|0);if(m.g[y*WW+x]!==0||m.b[y*WW+x]||Math.abs(y-18)<8&&r()<.9)continue;if(r()<.35){m.b[y*WW+x]=1;const v=r()*3|0;obj(m,'rock'+v,()=>PROP.rock(v),x*T+12,y*T+20,{sh:12})}else tree(m,r,w.tree??0,x,y)}

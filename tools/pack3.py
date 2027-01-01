@@ -57,11 +57,14 @@ if want('cast'):
         for q,k in enumerate(KS.split()):
             if divmod(q,3) in S:big(k,S[divmod(q,3)][0],{'Cara':360,'Ckwan':470}.get(k,520))
     sheet('f_cast',it,2048,84);done('cast')
-if want('prop'):
-    it=[];S=grid('b5',3,2);need(S,'b5',3,2)
-    for q,(k,w) in enumerate([('pchum',70),('ptower',92),('ptent',96),('psiege',96),('pcata',88),('pwship',170)]):
-        if divmod(q,3) in S:a=S[divmod(q,3)][0];k_=3.3*w/a.shape[1];im=small(img(a),k_);it.append((k,im,im.width/2,im.height,3.3))
-    sheet('f_prop',it);done('prop')
+if want('prop'):                                           # 윗줄 앞 둘은 3탄 도성(첨성대, 아홉 층 탑), 나머지는 싸움터 소품
+    S=grid('b5',3,2);need(S,'b5',3,2);L=[('pstar',62),('ppagodaBig',88),('ptent',96),('psiege',96),('pcata',88),('pwship',170)]
+    for tag,sh,a_,b_ in(('city','f_city',0,2),('war','f_war',2,6)):
+        it=[]
+        for q in range(a_,b_):
+            k,w=L[q]
+            if divmod(q,3) in S:a=S[divmod(q,3)][0];k_=3.3*w/a.shape[1];im=small(img(a),k_);it.append((k,im,im.width/2,im.height,3.3))
+        sheet(sh,it);done(tag)
 if want('own'):                                            # 2탄 싸움터의 고조선 군사
     os.chdir(D+'/art-src');SO=OUT;OUT=ROOT+'/dawn/img';unit('u1','d_u1',120,(60,60,78));json.dump(AT,open(ROOT+'/dawn/art-src/part_u1.json','w'));AT={};OUT=SO
 if want('pic'):
@@ -69,7 +72,7 @@ if want('pic'):
         if not os.path.exists(f):continue
         t=Image.open(f).convert('RGB');t.thumbnail((1100,1960));t.save(f'{OUT}/{"title" if f=="title.webp" else "p_"+f[4:-5]}.webp',quality=82,method=6)
 A={};R={}
-for f in sorted(glob.glob('part_*.json')):(R if f in('part_army.json','part_gen.json','part_night.json') else A).update(json.load(open(f)))
+for f in sorted(glob.glob('part_*.json')):(R if f in('part_army.json','part_gen.json','part_night.json','part_war.json') else A).update(json.load(open(f)))
 own=sorted({f[:-5] for f in os.listdir(OUT) if f.endswith('.webp')})
 J=lambda o:json.dumps(o,separators=(',',':'),ensure_ascii=False)
 open(ROOT+'/army.js','w').write('// tools/pack3.py가 만든 자리표: 세 나라와 당, 왜, 밤의 무리 (그림은 flute/img). 본편과 3탄이 함께 쓴다\nObject.assign(ART,'+J(R)+');\n')

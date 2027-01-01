@@ -5,7 +5,7 @@
 - 사용자는 한국어로 이야기한다. 답과 게임 글, 커밋 글은 한국어로 쓴다.
 - 빌드 단계가 없다. `main`에 바로 올린다. PR은 사용자가 달라고 할 때만 만든다.
 - 옛 저장이 계속 열려야 한다. 저장 칸을 새로 만들면 값이 없을 때도 돌아가게 한다 (`ui.js`의 `valid`, `newSave`).
-- 모든 파일이 한 전역 공간을 쓴다. 새 이름이 겹치지 않는지 확인한다. 순서: data, art, atlas, sprites, world, fx, gods, game, bgm, scene, edit, ui.
+- 모든 파일이 한 전역 공간을 쓴다. 새 이름이 겹치지 않는지 확인한다. 순서: data, story, art, atlas, (atlas2), army, sprites, world, fx, gods, game, bgm, scene, edit, ui, steps, war.
 
 ## 올리기 전
 ```bash
@@ -66,12 +66,26 @@ python3 tools/pack.py merge
 
 ## 2탄 「새벽지기」 (`dawn/`)
 - 주소는 `/dawn/`. 본편의 코드를 베껴 따로 고친 것이라 서로 영향을 주지 않는다. 저장 칸은 `haeoreum2-`로 시작한다. 그림은 `dawn/img`에 있는 것(`atlas2.js`의 `OWN`)을 먼저 쓰고, 없으면 본편의 `img/`를 쓴다.
-- 이야기는 `dawn/data.js`의 `STORY` 24장이다. 1~18장은 신화 시대, 19~24장은 기원전 109~108년 한나라와의 싸움이다. `L`은 굴의 레벨, `boss`는 우두머리, `k`는 특별한 싸움(`kingAct`). 장면은 `dawn/scene.js`의 `SCENES`.
+- 이야기는 `dawn/story.js`에 15장, 메인 퀘스트 58개로 있다. 1~11장은 신화 시대, 12~15장은 기원전 109~108년 한나라와의 싸움이다. `L`은 굴의 레벨, `boss`는 우두머리, `k`는 특별한 싸움(`kingAct`). 장면은 `dawn/scene.js`의 `SCENES`.
 - 새벽지기 길동무는 `MATE0`~`NIGHT0`장 사이에 따라다닌다 (`game.js`의 `mates`). `NIGHT0`~`NIGHT1`장 사이는 아침이 멈춘 세상이라 어둡고 눈이 쌓인다 (`isNight`).
 - 그림은 GPT 플러스 구독으로 Codex CLI에서 만들었다 (API 요금 없음). 로그인: `codex login --device-auth`, 허용할 주소는 `auth.openai.com`, `chatgpt.com`. 시트는 1448 x 1086, 자홍 바탕으로 받는다. 묶기: `python3 tools/pack2.py 구간...`, 그리고 `merge`.
 - 녹음은 `dawn/voice`에 모든 줄이 있다. 해설 견본은 `voice/open_6.mp3`. 견본은 2~30초여야 한다. 새벽지기와 갓 쓴 상인은 같은 사람이라 `dawn/art-src/ref_merchant.mp3`를 견본으로 준다. 대사를 고치면 그 줄을 다시 녹음한다.
 - 들짐승은 `SP` 78~113, 굴 우두머리는 114~119이고 땅마다 `LANDSP`에 적는다. 원본은 `n1`~`n14`, 묶기는 `wild`. 말 탄 옷은 `ride`.
-- 검사: `dawn/test/run.sh`. 이야기 전체를 해 보는 것은 `node dawn/test/play.js 0,24`, 장면 모음은 `node dawn/test/scene.js`.
+- 검사: `dawn/test/run.sh`. 이야기 전체를 해 보는 것은 `node tools/test/play.js 0,60 dawn`, 장면 모음은 `node dawn/test/scene.js`.
+
+## 메인 퀘스트 (세 편 공용)
+- `steps.js`(퀘스트)와 `war.js`(큰 싸움터)는 세 게임이 함께 읽는다. 고치면 세 편을 모두 검사한다.
+- 이야기는 게임마다 `story.js`에 있다: 본편 15장 60개, 2탄 15장 58개, 3탄 18장 90개. `CHAP`은 장 이름, `ST`는 한 줄이 퀘스트 하나다. 일의 꼴: `t` 사람 만나기, `h` 들에서 사냥, `f`+`n` 성 안에서 찾기, `d` 굴 우두머리, `w` 큰 싸움터. `sc`가 있으면 마친 뒤 그 장면이 나온다.
+- 퀘스트를 끼워 넣거나 빼면 저장이 어긋난다. 그때는 `STEPV`를 올리고 `STEPMAP`을 옛 번호에서 새 번호로 잇는 표로 바꾼다. 늘어나기 전 저장은 `steps.js`의 `begin`이 옮긴다. 시험: `node tools/test/save.js`.
+- 싸움터는 `WARS`: `push`는 깃발을 빼앗으며 밀기, `hold`는 `sec`초 버티기, `al` 우리 군사, `fo` 적, `boss` 적장. 진 뒤에는 다시 할 수 있고, 지도에서 지난 싸움을 다시 한다.
+- 처음부터 끝까지 해 보기: `node tools/test/play.js 시작,끝 폴더`(폴더는 `.`, `dawn`, `flute`). 레벨 흐름: `node tools/test/level.js 폴더`.
+
+## 3탄 「만파식적」 (`flute/`)
+- 주소는 `/flute/`, 저장 칸은 `haeoreum3-`. 642~682년, 삼국통일을 배경으로 한 완결편이다. 어느 나라도 나쁜 편으로 그리지 않는다. 주인공은 나라 없는 북지기라 늘 서라벌에서 시작한다(`HOMEN`).
+- 벗은 한별(신라 화랑), 다루(백제 장인), 솔매(고구려 궁수). 함께 걷는 때는 `flute/game.js`의 `MATES`에 퀘스트 번호로 적혀 있다.
+- 군사와 밤의 무리는 `SP` 60~100이고 그림 묶음은 `flute/img/f_*`, 자리표는 `army.js`다. 본편 싸움터도 이것을 쓴다. 2탄의 고조선 군사는 `dawn` `SP` 120~122.
+- 그림 묶기: `python3 tools/pack3.py army|gen|night|mate|cast|prop|own|pic` 뒤에 `merge`. 원본은 `flute/art-src`, 통그림은 `pic_이름.webp`.
+- 녹음은 `flute/voice`에 모든 줄이 있다. 검사: `flute/test/run.sh`.
 
 ## 아직 못 한 것
 - 실제 아이폰에서 속도와 메모리를 확인하지 못했다. 흉내 측정은 `node dawn/test/phone.js 주소`. 땅 조각은 `groundNext`가 미리 그리고, 다 본 이야기 그림은 `dropPics`가 내려놓고, 끊기면 `qTick`이 선명도를 낮춘다.
