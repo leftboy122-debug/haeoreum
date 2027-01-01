@@ -26,7 +26,7 @@ Playwright와 Chromium이 필요하다. `conn`의 bad 0, `audit`의 빈 목록, 
 python3 tools/pack.py hero0
 python3 tools/pack.py merge
 ```
-- 구간: `hero0`~`hero5`(직업), `folk`(마을 사람, 가게 주인), `mobs`(몬스터, 보스, 짐승), `gods`, `scene`(건물, 나무, 소품), `icons`, `fx`(효과, 풀꽃), `tex`(바닥, 첫 화면), `cast`(장면의 큰 인물), `drum`(북과 찢는 장면, 어둠 그림), `ride`(말).
+- 구간: `hero0`~`hero5`(직업), `folk`(마을 사람, 가게 주인), `mobs`(몬스터, 보스, 짐승), `gods`, `scene`(건물, 나무, 소품), `icons`, `fx`(효과, 풀꽃), `tex`(바닥, 첫 화면), `cast`(장면의 큰 인물), `drum`(북과 찢는 장면, 어둠 그림), `ride`(말), `fit..`(옷 벌).
 - 시트 이름: `n0m`은 직업 0 남자 걸음(앞, 옆, 뒤 x 4), `a`는 공격, `b`는 전투 자세, `w`는 키 기준, `npc`/`g`/`walk2`는 마을 사람, `mob`은 서 있는 몬스터, `x`/`y`는 몬스터 동작, `shop`/`shopb`는 가게 주인, `sk`는 기술 아이콘.
 - 그림을 받는 동안에는 옛 그림(`art.js`가 코드로 그린 것)을 보이지 않는다. 받는 중이면 빈 그림(`BLANK`)을 두고, 장소를 옮길 때는 `holdArt`가, 이야기 컷은 `shotReady`가 그림이 다 올 때까지 가린다. 12초가 지나도 안 오면 그때만 옛 그림을 쓴다. 확인: `node tools/test/slow.js`.
 - 앞뒤 걸음은 `walkRig`가 두 다리를 따로 움직여 만든다. 다리 위치는 `RIGH`(직업)와 `RIGV`(마을 사람)에 있다.
@@ -43,6 +43,17 @@ python3 tools/pack.py merge
 ## 말과 전투 걸음
 - `S.horse`는 말을 가졌는지, `S.hon`은 저절로 탈지, `P1.ride`는 지금 탔는지다 (`game.js`의 `canRide`, `horseTick`). 그림은 `rideSpr`이 말(`H..`)과 사람(`R..`)을 안장에 맞춰 겹친다. 묶음은 `ride`, 원본은 `horse`, `horse2`, `ridem`, `ridef`.
 - 전투 중 걸음은 무기를 쥔 `w` 원본에서 뽑은 `..k` 그림이다. 확인: `node tools/test/ride.js`, 결과는 `tools/test/out/ride.png`.
+
+## 옷과 승급의 모습
+- `outfit(S)`이 입은 갑옷의 레벨로 옷 벌을 고른다: `A` 무명옷(11레벨 아래이거나 맨몸), 빈 글자는 직업 옷, `D` 명품 갑옷(60부터), `C` 승급한 영웅. 그림 이름은 `h0mAdw0`처럼 벌 글자가 끼어든다. 색은 `dyed`가 갑옷 재질(`DYE`), 승급 단계(`TDYE`), 무기 재질(`BDYE`)로 물들인다.
+- 원본은 `o직업성별_벌`(7 x 5칸, 33동작)과 `ride성별_벌`. 묶기: `python3 tools/pack.py fit0m` … `fit5f`, `fitride`, 그리고 `merge`. 새 벌을 그릴 때는 `art-src/ref/`의 견본을 주고 옷만 바꾸라고 한다. 견본은 `tools/outfit_ref.py`가 만든다.
+- 확인: `node tools/test/fit.js 0,1 f`, 결과는 `tools/test/out/fit.png`.
+
+## 레벨 던전
+- `data.js`의 `LVD`. 던전 번호 `d` 10~18이 10대~90대이고 어느 성에서 들어가도 같다. 화면은 `ui.js`의 `PN.lvd`, 첫 승리 보상은 `game.js`의 `bandWin`. 시험: `node tools/test/band.js`.
+
+## 시리즈 구상
+- 전편과 후속편 구상은 `SERIES.md`에 있다.
 
 ## 그믐왕
 - 최종 악당은 땅 밑의 대왕이다. 뿔 왕관, 엄니 난 검은 탈, 갈라진 흑요석 몸, 어깨의 깨진 북, 보랏빛 불. 정체는 북장이(딸의 아버지)다. 기준 그림은 `art-src/kingn`이다. 갓 쓴 그림자(`Cmer0`)는 아침을 사들이는 부하 상인이다.

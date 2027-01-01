@@ -296,13 +296,14 @@ if PART=='ride':                                           # 말과 말 탄 사�
             for r,d in enumerate('dsu'):
                 a=S[(r,j)][0];im=small(img(a),k);cx=feet(a)-(.13*a.shape[0] if d=='s' else 0);it.append((f'R{j}{g}{d}',im,cx*k,im.height*.69,P))
     sheet('ride',it,2000,86)
-if PART[:3]=='fit':                                        # 옷 갈아입은 직업: fit0m 처럼 부른다 (A 초보, D 고급, C 승급)
+if PART[:3]=='fit' and PART!='fitride':                                        # 옷 갈아입은 직업: fit0m 처럼 부른다 (A 초보, D 고급, C 승급)
     REFC=[('w',0,c)for c in range(4)]+[('k',0,0),('b',0,0),('k',2,0)]+[('w',1,c)for c in range(4)]+[('b',1,0),('b',2,0),('k',1,0)]+[('w',2,c)for c in range(4)]+[('k',1,1),('k',1,2),('k',1,3)]+[('a',r,c)for r in range(3)for c in range(4)]
     jg=PART[3:];BA=json.load(open(f'part_hero{jg[0]}.json'));R_=grid(f'ref/o{jg}',7,5) if 0 else None
     BI=Image.open(f'{OUT}/h{jg}.webp').convert('RGBA');zs=json.load(open('ref/scale.json'))[jg]
     for v in 'ADC':
         S=grid(f'o{jg}_{v.lower()}',7,5)
         if not S:continue
+        if jg+v=='1fC':S[(2,1)]=S[(2,3)]                  # 이 칸만 망토가 빠졌다
         W0=Image.open(find(f'o{jg}_{v.lower()}')).width;it=[];ct=[]
         for i,(t,r,c)in enumerate(REFC):
             key='dsu'[r]+t+str(c);q=divmod(i,7)

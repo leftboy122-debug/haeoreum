@@ -37,7 +37,9 @@ const THEMES=[
 const DADJ=w('속삭이는 잊힌 붉은 검푸른 굶주린 잠들지않는 안개낀 부서진 메아리치는 눈먼 가라앉은 울부짖는 녹슨 그늘진 서늘한 뒤틀린 흔들리는 고요한 이름없는 타오르는 갈라진 젖은 텅빈 깊은 금이간 오래된 숨겨진 버려진 끝없는 저무는 빛바랜');
 // 성 안 던전: d 3~5
 const CTHEMES=[['지하수로','#33505a','#6d8f92','#7ef0e0'],['옛 감옥','#40404a','#7b7a80','#e2874a'],['폐가 지하실','#4a3b36','#8a6f5c','#f3c860'],['왕의 무덤','#4a4258','#857a94','#c8a0ff'],['잠긴 곳간','#50432f','#94805a','#ffcf5a'],['비밀 통로','#37433c','#718070','#a8f07c'],['마른 우물','#4c463d','#8d8473','#8fdcff'],['지하 가마터','#52322a','#8d5f4b','#ff8a45'],['땅속 연못','#2c4a5c','#5c8da0','#8fe8ff'],['무너진 사당','#51463e','#93836f','#f3a0b0'],['쥐들의 굴','#443a3c','#7d6d68','#e8d9b0']];
-function dungeon(c,d){if(d>2){const i=c*3+d-3,r=rng(i*613+77),L=Math.max(1,CASTLES[c].lv+[-1,1,3][d-3]);return{i:CASTLES.length*3+i,c,d,name:DADJ[i%31]+' '+CTHEMES[i%11][0],th:CTHEMES[i%11],lv:L,floors:Math.min(4,1+(d-3)+(L>40)),sp:[species(L,r),species(L,r)],boss:48+i%11,city:1}}const i=c*3+d,r=rng(i*977+5),L=CASTLES[c].lv+[0,2,4][d];
+// 레벨 던전: d 10~18이 10대~90대다. 어느 성에서 들어가도 같은 곳이고, 나오면 들어간 성으로 돌아간다
+const LVD=[['도깨비 놀이터','#3a4a3e','#6e8465','#a8f07c','버섯굴',48],['소금꽃 광산','#4b4038','#8d7a67','#ffe0b0','폐광',52],['물그림자 수로','#234e5c','#5f9593','#7ef0e0','지하수로',54],['서리 이빨 동굴','#3f6478','#a9cbd6','#d8f4ff','얼음동굴',50],['가시덩굴 대숲','#2f5a3c','#8aa765','#d6f08a','대숲 미로',56],['불씨 가마굴','#52322a','#8d5f4b','#ff8a45','용암굴',53],['별 떨어진 절터','#28395a','#5d779c','#bcd4ff','무너진 절터',55],['잠들지 않는 병영','#3f4348','#7c8084','#e2574a','지하 병영',57],['새벽 아래 옛 왕릉','#453f4b','#857a94','#c8a0ff','옛 무덤',58]];
+function dungeon(c,d){if(d>9){const q=LVD[d-10],r=rng(d*7919),b=(d-9)*10,top=Math.min(47,4+Math.floor((b+5)*.45)),sp=[];while(sp.length<3){const s=Math.max(0,top-Math.floor(r()*9));if(!sp.includes(s))sp.push(s)}return{i:CASTLES.length*6+d-10,c,d,name:q[0],th:[q[4],q[1],q[2],q[3]],lv:b+2,step:3,floors:3,sp,boss:q[5],band:b}}if(d>2){const i=c*3+d-3,r=rng(i*613+77),L=Math.max(1,CASTLES[c].lv+[-1,1,3][d-3]);return{i:CASTLES.length*3+i,c,d,name:DADJ[i%31]+' '+CTHEMES[i%11][0],th:CTHEMES[i%11],lv:L,floors:Math.min(4,1+(d-3)+(L>40)),sp:[species(L,r),species(L,r)],boss:48+i%11,city:1}}const i=c*3+d,r=rng(i*977+5),L=CASTLES[c].lv+[0,2,4][d];
  return{i,c,d,name:DADJ[i%31]+' '+THEMES[i%12][0],th:THEMES[i%12],lv:L,floors:Math.min(5,2+(L>25)+(L>60)+(d===2)),sp:[species(L,r),species(L,r)],boss:species(L,r)}}
 
 // 몬스터 48종 x 10단계. [이름, 몸, 색1, 색2, 크기, 속도, 원거리]
@@ -93,7 +95,7 @@ const RAR=[['평범한','#6b6458',1],['잘 벼린','#2f7d4c',1.2],['이름난','
 const MAT=w('나무 돌 청동 무쇠 강철 은 백옥 흑철 금 별쇠 용린 해오름');
 const ARM=w('무명옷 가죽옷 비늘갑옷 찰갑 두정갑옷'),ACC=w('실팔찌 옥반지 곡옥 금귀걸이 푸른구슬');
 function mkItem(slot,lv,r,job,R=Math.random){const m=MAT[Math.min(11,Math.floor(lv/11))];
- return{s:slot,l:lv,r,p:0,j:slot===0?job:-1,n:m+' '+(slot===0?JOBS[job].wp[Math.min(4,Math.floor(lv/26))]:pick(R,slot===1?ARM:ACC))}}
+ return{s:slot,l:lv,r,p:0,j:slot===0?job:-1,n:m+' '+(slot===0?JOBS[job].wp[Math.min(4,Math.floor(lv/26))]:(slot===1?(R(),ARM[lv<11?0:lv<22?1:lv<60?2+(lv>40):4]):pick(R,ACC)))}}
 const itemPow=it=>it?Math.round((it.s===0?4+it.l*2.1:it.s===1?3+it.l*1.25:6+it.l*3.2)*RAR[it.r][2]*(1+it.p*.08)):0;
 const itemPrice=it=>Math.round((30+it.l*22)*RAR[it.r][2]);
 const SLOT=['무기','옷','장신구'],SLOTV=['공격','방어','체력·기력'];
