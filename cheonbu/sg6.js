@@ -1,7 +1,7 @@
 // 6편 「진흙 속의 향로」 백제 금동대향로
-import {C,K,M,T,P,X,G,F,R,L,Q,A} from './more.js?v=a7e15fe1';
-import {ci} from './sg1.js?v=a7e15fe1';
-import beams from './beams.js?v=a7e15fe1';
+import {C,K,M,T,P,X,G,F,R,L,Q,A} from './more.js?v=1c3d54be';
+import {ci} from './sg1.js?v=1c3d54be';
+import beams from './beams.js?v=1c3d54be';
 K('dig93','fact','1993년 12월 12일','mudlump','부여 능산리, 무덤 옆 주차장을 만들려던 땅에서 금동대향로가 나왔다. 물이 차오르는 구덩이에서 스펀지로 물을 짜내며 맨손으로 더듬어 찾았다. 밤 여덟 시가 넘은 시각이었다.');
 K('burner','fact','백제 금동대향로','burner','높이 약 62센티미터. 꼭대기에 봉황, 뚜껑에 겹겹의 산과 악사 다섯, 사람과 짐승, 몸통은 연꽃, 받침은 용이다. 봉황의 가슴과 산 사이로 연기가 피어오른다.');
 K('L601','made','숨긴 사람의 손','mudlump','던져진 것이 아니었다. 칠기 상자에 넣고, 기와로 덮어, 곧 꺼낼 것처럼 가만히 뉘어 두었다.');

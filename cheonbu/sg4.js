@@ -1,7 +1,7 @@
 // 4편 「세자의 상자」 소현세자와 강빈
-import {C,K,M,T,P,X,G,F,R,L,Q,A} from './more.js?v=a7e15fe1';
-import {ci} from './sg1.js?v=a7e15fe1';
-import beams from './beams.js?v=a7e15fe1';
+import {C,K,M,T,P,X,G,F,R,L,Q,A} from './more.js?v=1c3d54be';
+import {ci} from './sg1.js?v=1c3d54be';
+import beams from './beams.js?v=1c3d54be';
 K('black','fact','실록의 그 대목','blackcloth','『인조실록』은 세자의 몸이 온통 검은 빛이었고 얼굴의 구멍에서 피가 흘러, 약물에 중독되어 죽은 사람 같았다는 말을 적었다. 검은 천으로 얼굴 반쪽을 덮어 두었다고 한다.');
 K('box4','made','강빈의 상자','keybox','옻칠한 작은 상자. 안에는 검은 천과 어린아이의 비단신, 별 지도 한 장이 들어 있었다.');
 K('L401','made','증거가 아닌 것','babyshoe','상자 안의 물건은 범인을 가리키지 않았다. 다만 누군가 이 아이들을 잊지 말아 달라고 부탁하고 있었다.');

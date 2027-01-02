@@ -1,7 +1,7 @@
 // 3편 「꿈에서 본 그림」 몽유도원도
-import {C,K,M,T,P,X,G,F,R,L,Q,A} from './more.js?v=a7e15fe1';
-import {ci} from './sg1.js?v=a7e15fe1';
-import beams from './beams.js?v=a7e15fe1';
+import {C,K,M,T,P,X,G,F,R,L,Q,A} from './more.js?v=1c3d54be';
+import {ci} from './sg1.js?v=1c3d54be';
+import beams from './beams.js?v=1c3d54be';
 K('mong','fact','몽유도원도','dreamscroll','1447년 안평대군이 꿈에서 본 복숭아밭을 화가 안견이 사흘 만에 그렸다는 그림. 대개의 두루마리와 달리 왼쪽에서 시작해 오른쪽으로 펼쳐진다. 지금 남은 안견의 그림 가운데 가장 확실한 것이다.');
 K('photo3','fact','흑백 사진 한 장','oldphoto','그림은 오랫동안 행방을 몰랐다가 1893년 일본 가고시마의 한 집안 물건으로 기록에 다시 나타났다. 1929년에는 학자의 글과 함께 사진이 세상에 알려졌다.');
 K('L301','made','꿈의 방향','dreamscroll','왼쪽은 깨어 있는 세상, 오른쪽은 꿈. 그림을 거꾸로 읽으면, 꿈에서 깨어 돌아오는 길이 된다.');

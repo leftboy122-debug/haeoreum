@@ -1,6 +1,6 @@
 // 1편에 더한 두 장: 불타는 궁(1904), 여덟 사람(1907)
-import {C,K,M,T,P,X,G,F,R,L} from './more.js?v=a7e15fe1';
-import beams from './beams.js?v=a7e15fe1';
+import {C,K,M,T,P,X,G,F,R,L} from './more.js?v=1c3d54be';
+import beams from './beams.js?v=1c3d54be';
 // 원판 암호: 글에서 자리와 숫자를 저절로 만든다
 export const ci=(t,x,k,h,hint)=>{const S=[...new Set([...t].filter(q=>q!==' '))];for(const q of x)if(S.length<12&&!S.includes(q))S.push(q);return['cipher',{h:h||'원판을 돌려 말이 되는 자리를 찾아라.',S,C:[...t].map(q=>q===' '?0:(S.indexOf(q)-k+12)%12+1),k,hint:[...(hint||['첫 낱말이 말이 되는지부터 본다.']),`왼쪽 단추를 ${['','한','두','세','네','다섯','여섯','일곱','여덟','아홉','열','열한'][k]} 번 누른다.`]}]};
 K('fire04','fact','경운궁의 큰불','oillamp','1904년 4월, 경운궁(지금의 덕수궁)에 큰불이 나 중화전을 비롯한 많은 건물이 탔다. 황제는 도서관이던 수옥헌으로 옮겨 지냈고, 불탄 중화전은 1906년에 한 층짜리로 다시 지어졌다.');

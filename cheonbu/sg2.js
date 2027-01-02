@@ -1,7 +1,7 @@
 // 2편 「사라진 과학자」 장영실
-import {C,K,M,T,P,X,G,F,R,L,Q,A} from './more.js?v=a7e15fe1';
-import {ci} from './sg1.js?v=a7e15fe1';
-import beams from './beams.js?v=a7e15fe1';
+import {C,K,M,T,P,X,G,F,R,L,Q,A} from './more.js?v=1c3d54be';
+import {ci} from './sg1.js?v=1c3d54be';
+import beams from './beams.js?v=1c3d54be';
 K('insa','fact','인사동의 항아리','digjar9','2021년 서울 인사동 땅속에서 도기 항아리가 나왔다. 금속활자 천육백여 점과 함께, 잘게 자른 물시계 부품과 천문시계 일성정시의, 총통과 종이 묻혀 있었다. 누가 왜 묻었는지는 모른다.');
 K('juj','fact','주전','jujeon','스스로 시각을 알리는 물시계에서, 차오른 물이 밀어 올리면 쇠구슬을 하나씩 떨어뜨리던 부품. 글로만 전하다가 인사동에서 처음으로 실물로 보이는 것이 나왔다.');
 K('L201','made','굴러가야 할 구슬','ironball','항아리 속 부품은 오백 년 전의 것인데, 그 사이에 낀 구슬 하나는 백이십 년쯤 된 쇠였다. 누군가 나중에 넣은 것이다.');

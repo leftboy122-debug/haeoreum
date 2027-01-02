@@ -1,21 +1,21 @@
 // 천부인 1장: 진행, 대화, 수첩, 숨기
-import {T,$,G,view,scene,cam,resize,build,frame,Person,thing,find,walk,sees,ground,toScreen,loaded,tex,lampOn,lamp,glow,info} from './core.js?v=a7e15fe1';
-import {MAPS,stand} from './maps.js?v=a7e15fe1';
-import {MAPS2} from './maps2.js?v=a7e15fe1';
-import {dress,dressTick} from './dress.js?v=a7e15fe1';
-import {RELIC,LETTER} from './relics.js?v=a7e15fe1';
-import {CH,CLUE2,SAY2,WHO2,EMO} from './chapters.js?v=a7e15fe1';
-import {WHO,CLUE,LINK,SAY,OPEN,END} from './story.js?v=a7e15fe1';
-import {MAPS3} from './maps3.js?v=a7e15fe1';
-import {CH3,CLUE3,WHO3,EPS} from './episodes.js?v=a7e15fe1';
-import {CH4,MAPS4,CLUE4} from './more.js?v=a7e15fe1';
-import {SAY3,EMO3} from './lines.js?v=a7e15fe1';
-import {EPS2,SOON,WHO4} from './seogo.js?v=a7e15fe1';
-import * as PZ4 from './puzzles4.js?v=a7e15fe1';
-import * as PZ3 from './puzzles3.js?v=a7e15fe1';
-import * as PZ2 from './puzzles2.js?v=a7e15fe1';
-import * as PZ1 from './puzzles.js?v=a7e15fe1';
-import {sfx,wake,music,say,hush,snd,air,foot} from './sound.js?v=a7e15fe1';
+import {T,$,G,view,scene,cam,resize,build,frame,Person,thing,find,walk,sees,ground,toScreen,loaded,tex,lampOn,lamp,glow,info} from './core.js?v=1c3d54be';
+import {MAPS,stand} from './maps.js?v=1c3d54be';
+import {MAPS2} from './maps2.js?v=1c3d54be';
+import {dress,dressTick} from './dress.js?v=1c3d54be';
+import {RELIC,LETTER} from './relics.js?v=1c3d54be';
+import {CH,CLUE2,SAY2,WHO2,EMO} from './chapters.js?v=1c3d54be';
+import {WHO,CLUE,LINK,SAY,OPEN,END} from './story.js?v=1c3d54be';
+import {MAPS3} from './maps3.js?v=1c3d54be';
+import {CH3,CLUE3,WHO3,EPS} from './episodes.js?v=1c3d54be';
+import {CH4,MAPS4,CLUE4} from './more.js?v=1c3d54be';
+import {SAY3,EMO3} from './lines.js?v=1c3d54be';
+import {EPS2,SOON,WHO4} from './seogo.js?v=1c3d54be';
+import * as PZ4 from './puzzles4.js?v=1c3d54be';
+import * as PZ3 from './puzzles3.js?v=1c3d54be';
+import * as PZ2 from './puzzles2.js?v=1c3d54be';
+import * as PZ1 from './puzzles.js?v=1c3d54be';
+import {sfx,wake,music,say,hush,snd,air,foot} from './sound.js?v=1c3d54be';
 /* 한 엔진으로 두 권을 돌린다: window.BOOK이 seogo면 「황제의 서고」 */
 const B2=window.BOOK==='seogo',BK=B2?'seogo':'cheonbu',EPL=B2?EPS2:EPS;
 const PZ={...PZ1,...PZ2,...PZ3,...PZ4};Object.assign(MAPS,MAPS2,MAPS3,MAPS4);Object.assign(CLUE,CLUE2,CLUE3,CLUE4);Object.assign(SAY,SAY2,SAY3);Object.assign(WHO,WHO2,WHO3,WHO4);Object.assign(CH,CH3,CH4);Object.assign(EMO,EMO3);
@@ -63,7 +63,7 @@ function note(sel){if(talkQ)return;wake();sfx('tap');const e=$('note');G.busy=Ma
 $('nbtn').onclick=()=>{if(G.busy&&$('note').hidden)return;note()};
 /* ----- 무대 바꾸기 ----- */
 function go(m,pos,then){G.busy++;$('fade').className='on';setTimeout(async()=>{S.m=m;S.p=null;stage(m,pos);await loaded();save();hud();$('fade').className='';G.busy--;then&&then()},520)}
-function stage(m,pos){G.tickX=null;G.ch=S.ch;foes=[];sus=0;mate=null;const M=MAPS[m],DU=X()&&X().duo&&X().duo[m];build(M);dress(m);air(/river|imjin|puyeo|homigot|darkshore|gaeunpo|ship/.test(m)?'water':/deep|sunk|tomb|bear|mulgul|drowned/.test(m)?'cave':/^lab|hall|vault|teahouse|store|lamphouse|clinic/.test(m)?'room':'wind');const p=pos||(DU?DU.a.slice(2,4):M.start);hero=G.hero=DU?new Person(DU.a[0],DU.a[1],p[0],p[1],{sp:3.3}):new Person('hero','s_haram',p[0],p[1],{sp:3.3});G.people.push(hero);view.tx=hero.x;view.tz=hero.y;view.want=null;relicUp(m);{const q=X()&&X().foes&&X().foes[m];music(m==='hall'&&!F('key')||q&&!F(q.until)?'sneak':/yard|river|plain|taebaek|sinsi|morning|peak/.test(m)||S.ch>6&&M.open?'yard':'calm')}if(X())return stageX(m);
+function stage(m,pos){G.tickX=null;G.ch=S.ch;foes=[];sus=0;mate=null;const M=MAPS[m],DU=X()&&X().duo&&X().duo[m];build(M);dress(m);air(/river|imjin|puyeo|homigot|darkshore|gaeunpo|ship/.test(m)?'water':/deep|sunk|tomb|bear|mulgul|drowned/.test(m)?'cave':/^lab|hall|vault|teahouse|store|lamphouse|clinic/.test(m)?'room':'wind');const p=pos&&(DU||walk(Math.floor(pos[0]),Math.floor(pos[1])))?pos:(DU?DU.a.slice(2,4):M.start);hero=G.hero=DU?new Person(DU.a[0],DU.a[1],p[0],p[1],{sp:3.3}):new Person('hero','s_haram',p[0],p[1],{sp:3.3});G.people.push(hero);view.tx=hero.x;view.tz=hero.y;view.want=null;relicUp(m);{const q=X()&&X().foes&&X().foes[m];music(m==='hall'&&!F('key')||q&&!F(q.until)?'sneak':/yard|river|plain|taebaek|sinsi|morning|peak/.test(m)||S.ch>6&&M.open?'yard':'calm')}if(X())return stageX(m);
  if(m==='lab'){thing('mirror',5,5.2,'청동거울',{h:1.45,on:()=>!F('glyph')});thing('uv',8,7.3,'작업대',{h:1.35,on:()=>F('mirror0')&&!F('uv')});thing('cup',15.6,6.3,'찻잔',{h:1.3,on:()=>F('glyph')&&!has('cup')});thing('watch',18.3,4.5,'멈춘 시계',{h:2,on:()=>F('glyph')&&!has('watch')});thing('book',13.9,6.7,'떨어진 책',{h:.7,on:()=>F('glyph')&&!has('book')});thing('lock',12.7,7.4,'철제 보관함',{h:1.5,on:()=>F('office')&&!F('rubbing')});thing('stair',18.9,12.5,'계단',{h:1.6,on:()=>F('glyph')});
   if(F('glyph')&&!F('L1'))guard(10.5,12.4)}
  if(m==='hall'){thing('table',28.4,10.5,'원탁',{h:1.5,on:()=>!F('key')});thing('gate',11,18.9,'뒤뜰로 나가는 문',{h:1.8,on:()=>F('key')});if(!F('key')){foe([[4.5,7.5],[17.5,7.5],[17.5,11.5],[4.5,11.5]],1.45);foe([[10.5,3.5],[10.5,15.5]],1.5);foe([[16.5,15.5],[19.4,10.5],[18.5,3.5],[19.4,10.5]],1.3)}G.tickX=sneak}
@@ -152,7 +152,7 @@ let tipN=0,tipA=null;const TIPS=[['바닥을 누르면 걷습니다.',()=>Math.h
 function tips(){const sw=$('sw'),on=!G.busy&&$('title').hidden&&(mate||G.map.q);sw.hidden=!on;if(on){const t=mate?(G.who==='a'?G.du.b[4]:G.du.a[4])+' 움직이기':G.map.M.mode[G.map.mode];if(sw.textContent!==t)sw.textContent=t}if(flT>G.now)return;if(S.ch>1||F('tips')||G.busy||!F('in_lab0')){$('tip').hidden=true;return}if(!tipA){tipA=[hero.x,hero.y,view.yaw,view.dist,G.now]}$('tip').hidden=false;if($('tip').textContent!==TIPS[tipN][0])$('tip').textContent=TIPS[tipN][0];if(TIPS[tipN][1]()||G.now-tipA[4]>16){tipN++;tipA=null;if(tipN>=TIPS.length){S.f.tips=1;$('tip').hidden=true;save()}}}
 let ft=0;function follow(dt){if(!pal||talkQ||G.busy&&!hero.mv)return;ft-=dt;const d=Math.hypot(pal.x-hero.x,pal.y-hero.y);pal.sp=d>4?4.4:3;const q=side(),e=Math.hypot(pal.x-q[0],pal.y-q[1]);if(e<.25){pal.path=[];return}if(ft<=0&&(d>1.9||!hero.mv&&e>.5)){ft=.35;const p=find(pal.x,pal.y,...q);if(p)pal.path=p}}
 /* ----- 시작 ----- */
-function start(s){if(!s&&B2)s={v:1,ch:ORD[0],f:{},c:[],m:CH[ORD[0]].start};S=s||{v:1,f:{},c:[],m:'lab'};S.ch=S.ch||1;$('title').hidden=true;$('hud').hidden=false;const go_=()=>{G.busy=1;$('fade').className='on';$('fade').textContent='';const sl=setTimeout(()=>$('fade').textContent='불러오는 중',900);stage(S.m,S.p);loaded().then(()=>{clearTimeout(sl);$('fade').textContent='';G.busy=0;$('fade').className='';if(!s)talk('begin',()=>{S.f.in_lab0=1});else hud();if(S.m==='lab'&&F('uv')&&G.uv)G.uv.visible=false})};const c=X();if(c&&!S.f.open){reel(c.open,'op'+S.ch,()=>{S.f.open=1;save();go_()})}else s?go_():reel(OPEN,'open',go_)}
+function start(s){if(!s&&B2)s={v:1,ch:ORD[0],f:{},c:[],m:CH[ORD[0]].start};S=s||{v:1,f:{},c:[],m:'lab'};S.ch=S.ch||1;if(S.ch>1&&CH[S.ch]){let lt=0;for(const g of[...CH[S.ch].goals].reverse()){if(F(g[0]))lt=1;else if(lt&&/^x\d+_[a-z]$/.test(g[0]))S.f[g[0]]=1}}$('title').hidden=true;$('hud').hidden=false;const go_=()=>{G.busy=1;$('fade').className='on';$('fade').textContent='';const sl=setTimeout(()=>$('fade').textContent='불러오는 중',900);stage(S.m,S.p);loaded().then(()=>{clearTimeout(sl);$('fade').textContent='';G.busy=0;$('fade').className='';if(!s)talk('begin',()=>{S.f.in_lab0=1});else hud();if(S.m==='lab'&&F('uv')&&G.uv)G.uv.visible=false})};const c=X();if(c&&!S.f.open){reel(c.open,'op'+S.ch,()=>{S.f.open=1;save();go_()})}else s?go_():reel(OPEN,'open',go_)}
 const LN={2:'L8',3:'L9',4:'L10',5:'L11',6:'L12',7:'L13',8:'L14',9:'L15'};
 /* 장을 골라 시작할 때 이미 가지고 있을 단서: 지난 에피소드의 깨달음과, 이 에피소드의 앞 장에서 얻는 것 */
 const epBase=n=>{const e=epOf(n)[0],k=epNo(n),c=new Set(B2?[]:['L7','emblem',...(n===7?[]:['map9'])]);if(!B2)for(let i=2;i<k;i++)c.add(LN[i]);if(!B2&&k>6)c.add('hat');for(const q of e.slice(0,e.indexOf(n)))for(const a in SAY)if(a.startsWith('b'+q+'_')||Object.values(CH[q].links).includes(a))for(const l of SAY[a])if(l.clue)c.add(l.clue);return[...c]}

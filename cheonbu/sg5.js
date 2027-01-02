@@ -1,7 +1,7 @@
 // 5편 「임금의 비밀 편지」 정조와 심환지
-import {C,K,M,T,P,X,G,F,R,L,Q,A} from './more.js?v=a7e15fe1';
-import {ci} from './sg1.js?v=a7e15fe1';
-import beams from './beams.js?v=a7e15fe1';
+import {C,K,M,T,P,X,G,F,R,L,Q,A} from './more.js?v=1c3d54be';
+import {ci} from './sg1.js?v=1c3d54be';
+import beams from './beams.js?v=1c3d54be';
 K('kletter','fact','정조의 비밀 편지','kletter','정조가 1796년부터 죽기 얼마 전까지 신하 심환지에게 몰래 보낸 편지 삼백 통 가까이가 2009년에 공개되었다. 편지에는 읽고 나서 태우거나 찢어 없애라는 말이 거듭 나온다.');
 K('dwijuk','fact','뒤쥭박쥭','letters','임금의 편지에는 점잖은 한문 사이로 「뒤쥭박쥭」이라는 한글이 불쑥 튀어나온다. 마땅한 한자가 떠오르지 않았던 모양이다. 미운 신하를 거칠게 욕한 말도 있다.');
 K('L501','made','태우지 않은 까닭','kletter','태우라는 명령을 삼백 번 가까이 받고, 삼백 번 가까이 어긴 사람이 있었다.');

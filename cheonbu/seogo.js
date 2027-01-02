@@ -1,17 +1,19 @@
 // 「황제의 서고」: 사라진 것들을 쫓는 아홉 편. 장 번호는 편 x 100 + 장. 대본의 쓰는 법은 more.js와 같다
 // 실제 인물의 말은 모두 지어낸 것이다. 편 끝의 truth가 기록과 상상을 나누어 보여 준다
-import {C,K,M,T,P,X,G,F,R,L,Q,Z} from './more.js?v=a7e15fe1';
-import './sg1.js?v=a7e15fe1';
-import './sg2.js?v=a7e15fe1';
-import './sg3.js?v=a7e15fe1';
-import './sg4.js?v=a7e15fe1';
-import './sg5.js?v=a7e15fe1';
-import './sg6.js?v=a7e15fe1';
-import './sg7.js?v=a7e15fe1';
-import './sg8.js?v=a7e15fe1';
-import './sg9.js?v=a7e15fe1';
-import beams from './beams.js?v=a7e15fe1';
-export const EPS2=[[[101,102,103,107,108,104,105,106],'황제의 예금'],[[201,202,203,204,205,206,207,208],'사라진 과학자'],[[301,302,303,304,305,306,307,308],'꿈에서 본 그림'],[[401,402,403,404,405,406,407,408],'세자의 상자'],[[501,502,503,504,505,506,507,508],'임금의 비밀 편지'],[[601,602,603,604,605,606,607,608],'진흙 속의 향로'],[[701,702,703,704,705,706,707,708],'불타지 않은 목판'],[[801,802,803,804,805,806,807,808],'첫 번째 책'],[[901,902,903,904,905,906,907,908],'황제의 서고']],SOON=[];
+import {C,K,M,T,P,X,G,F,R,L,Q,Z} from './more.js?v=1c3d54be';
+import './sg1.js?v=1c3d54be';
+import './sg2.js?v=1c3d54be';
+import './sg3.js?v=1c3d54be';
+import './sg4.js?v=1c3d54be';
+import './sg5.js?v=1c3d54be';
+import './sg6.js?v=1c3d54be';
+import './sg7.js?v=1c3d54be';
+import './sg8.js?v=1c3d54be';
+import './sg9.js?v=1c3d54be';
+import beams from './beams.js?v=1c3d54be';
+const ALL=[[[101,102,103,107,108,104,105,106],'황제의 예금'],[[201,202,203,204,205,206,207,208],'사라진 과학자'],[[301,302,303,304,305,306,307,308],'꿈에서 본 그림'],[[401,402,403,404,405,406,407,408],'세자의 상자'],[[501,502,503,504,505,506,507,508],'임금의 비밀 편지'],[[601,602,603,604,605,606,607,608],'진흙 속의 향로'],[[701,702,703,704,705,706,707,708],'불타지 않은 목판'],[[801,802,803,804,805,806,807,808],'첫 번째 책'],[[901,902,903,904,905,906,907,908],'황제의 서고']];
+// 그림이 다 들어간 편까지만 연다
+const OPEN_=5;export const EPS2=ALL.slice(0,OPEN_),SOON=ALL.slice(OPEN_).map(e=>e[1]);
 export const WHO4={emp:['황제','emp'],seven:['통신원 칠호','seven'],hul:['헐버트','hul'],ryu:['류세린','ryu'],bank:['은행장','bank'],man:['검은 장갑의 사내','gu'],
  jang:['장영실','jang'],sejong:['세종','sejong'],anp:['안평대군','anp'],angy:['안견','angy'],sohy:['소현세자','sohy'],gang:['세자빈 강씨','gang'],schall:['아담 샬','schall'],jeongjo:['정조','jeongjo'],sim:['심환지','sim'],chang:['태자 창','chang'],smith:['늙은 장인','smith'],kimjh:['김정호','kimjh'],sinh:['신헌','sinh'],halmi:['서미래 할머니','halmi'],myodeok:['묘덕 스님','myodeok'],plancy:['콜랭 드 플랑시','plancy'],ryuin:['류인호','ryuin'],ma:['마태경','ma'],
  offi:['관리','father'],medi:['의원','father'],maid:['궁녀','ala'],teach:['선생님','father'],work:['이야기하는 사람','vil'],dal:['여인','ala'],kid:['아이','hana']};

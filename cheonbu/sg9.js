@@ -1,7 +1,7 @@
 // 9편 「황제의 서고」 여덟 열쇠가 모이는 곳
-import {C,K,M,T,P,X,G,F,R,L,Q,A} from './more.js?v=a7e15fe1';
-import {ci} from './sg1.js?v=a7e15fe1';
-import beams from './beams.js?v=a7e15fe1';
+import {C,K,M,T,P,X,G,F,R,L,Q,A} from './more.js?v=1c3d54be';
+import {ci} from './sg1.js?v=1c3d54be';
+import beams from './beams.js?v=1c3d54be';
 K('invite','made','검은 초대장','invitation','「주인 없는 물건들의 밤. 이름은 입구에 두고 들어오십시오.」');
 K('unname','made','이름을 지우는 법','blankdisc','무명회는 물건에서 세 가지를 지운다. 만든 이, 가졌던 이, 그리고 잃어버린 이.');
 K('L901','made','빈 상자','keybox','열쇠는 빼앗겨도, 열쇠를 찾던 물음은 빼앗기지 않았다.');

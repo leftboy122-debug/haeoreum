@@ -1,7 +1,7 @@
 // 7편 「불타지 않은 목판」 김정호, 그리고 칠호
-import {C,K,M,T,P,X,G,F,R,L,Q,A} from './more.js?v=a7e15fe1';
-import {ci} from './sg1.js?v=a7e15fe1';
-import beams from './beams.js?v=a7e15fe1';
+import {C,K,M,T,P,X,G,F,R,L,Q,A} from './more.js?v=1c3d54be';
+import {ci} from './sg1.js?v=1c3d54be';
+import beams from './beams.js?v=1c3d54be';
 K('block','fact','남아 있는 목판','mapblock','김정호의 「대동여지도」 목판은 나라에서 불태웠다고 널리 알려져 있었다. 그러나 1995년 박물관 수장고의 목판 열한 장이 바로 그 목판임이 확인되었다.');
 K('dae','fact','대동여지도','mapfold','1861년 김정호가 펴낸 우리나라 지도. 모두 스물두 첩으로, 접으면 책이 되고 이어 펴면 세로 일곱 미터 가까운 지도가 된다. 나무판에 새겨 찍어 여러 사람이 볼 수 있게 했다.');
 K('L701','made','일곱째의 글씨','mapblock','목판 옆면에 작게 새긴 일곱 점. 칠호가 1907년에 남긴 표시였다.');

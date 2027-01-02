@@ -1,7 +1,7 @@
 // 8편 「첫 번째 책」 직지, 그리고 류인호
-import {C,K,M,T,P,X,G,F,R,L,Q,A} from './more.js?v=a7e15fe1';
-import {ci} from './sg1.js?v=a7e15fe1';
-import beams from './beams.js?v=a7e15fe1';
+import {C,K,M,T,P,X,G,F,R,L,Q,A} from './more.js?v=1c3d54be';
+import {ci} from './sg1.js?v=1c3d54be';
+import beams from './beams.js?v=1c3d54be';
 K('jikji','fact','직지','jikji','1377년 7월 청주 흥덕사에서 금속활자로 찍은 책. 지금 남아 있는 금속활자 책 가운데 가장 오래되었다. 구텐베르크의 성경보다 일흔 해 남짓 앞선다.');
 K('half','fact','반쪽의 책','halfbook','「직지」는 본디 두 권이었다. 금속활자본은 아랫권 한 책만, 그것도 첫 장이 떨어진 채 프랑스 국립도서관에 있다. 윗권은 아직 어디에서도 나오지 않았다. 나무판으로 찍은 것은 위아래가 모두 남아 있다.');
 K('L801','made','긁힌 이름','scratchdisc','두루마리의 여덟째 칸. 이름은 지워진 것이 아니라 칼로 긁혀 있었다. 누군가 아주 화가 나 있었거나, 아주 급했다.');

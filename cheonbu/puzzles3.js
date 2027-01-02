@@ -1,7 +1,7 @@
 // 「황제의 서고」의 놀이. bot()은 검사용: 다음에 할 손짓을 알려 준다
-import {$} from './core.js?v=a7e15fe1';
-import {sfx} from './sound.js?v=a7e15fe1';
-import {open,canvas,at,hint,win} from './puzzles.js?v=a7e15fe1';
+import {$} from './core.js?v=1c3d54be';
+import {sfx} from './sound.js?v=1c3d54be';
+import {open,canvas,at,hint,win} from './puzzles.js?v=1c3d54be';
 const pic=n=>{const i=new Image();i.src='img/'+n+'.webp'+(window.VER||'');return i};
 const cover=(g,i,w,h,y=.4,d='#0b0d18a0')=>{if(i.width){const k=Math.max(w/i.width,h/i.height),W=i.width*k,H=i.height*k;g.drawImage(i,(w-W)/2,(h-H)*y,W,H)}else{g.fillStyle='#141830';g.fillRect(0,0,w,h)}g.fillStyle=d;g.fillRect(0,0,w,h)};
 const loop=(c,f)=>{let l=0;const r=t=>{if(!c.isConnected)return;f(Math.min(.05,(t-l)/1000||0),t/1000);l=t;requestAnimationFrame(r)};requestAnimationFrame(r)};

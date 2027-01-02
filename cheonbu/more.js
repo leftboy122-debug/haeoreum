@@ -1,8 +1,8 @@
 // 늘린 서른두 장(23~54). 무대는 gen.js가 씨앗으로 짓고, 할 일은 적힌 차례대로 길목에 놓인다.
 // C(번호, 제목, 첫 그림 이야기, 차례) 차례: M 무대, T 들어설 때의 말, P 사람, X 놀이나 살필 것, G 모으기, F 숨기, R 그림 이야기, L 수첩 잇기
-import {gen} from './gen.js?v=a7e15fe1';
-import {parse,SAY3} from './lines.js?v=a7e15fe1';
-import beams from './beams.js?v=a7e15fe1';
+import {gen} from './gen.js?v=1c3d54be';
+import {parse,SAY3} from './lines.js?v=1c3d54be';
+import beams from './beams.js?v=1c3d54be';
 export const CH4={},MAPS4={},CLUE4={};
 export const M=(theme,name,seed,o={})=>({k:'M',theme,name,seed,o}),T=s=>({k:'T',s}),P=(id,sheet,name,g,s)=>({k:'P',id,sheet,name,g,s}),X=(name,prop,g,pz,s,h)=>({k:'X',name,prop,g,pz,s,h}),G=(n,name,icon,g,s)=>({k:'G',n,name,icon,g,s}),F=(sheet,n=2)=>({k:'F',sheet,n}),R=(...r)=>({k:'R',r}),L=(pair,tip,s)=>({k:'L',pair,tip,s}),Q=(...pz)=>({k:'Q',pz}),A=(t,...o)=>({k:'A',t,o}),Z=(key,p)=>({...p,key});
 const ro=s=>{const c=s.charCodeAt(s.length-1)-0xac00,j=c>=0&&c<11172?c%28:0;return s+(j&&j!==8?'으로':'로')};
