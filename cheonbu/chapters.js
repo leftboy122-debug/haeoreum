@@ -1,6 +1,6 @@
 // 2~6장. goals: [깃발, 할 일, 가야 할 것], th: 무대마다 살펴볼 것, on: 처음 들어섰을 때, links: 수첩에서 이어지는 짝
 // 할 것(do) 차례: '대본이름' | {p 수수께끼, a 값, f 깃발} | {f 깃발} | {go 무대, at 자리} | {reel 그림 이야기, id} | {ask 고르기} | {end 1}
-import beams from './beams.js?v=0241a942';
+import beams from './beams.js?v=703648ee';
 const h=(t,w='haram')=>({w,t}),g=t=>({w:'guard',t}),d=t=>({w:'dojin',t}),D=t=>({w:'dojin2',t}),a=t=>({w:'agent',t}),A=t=>({w:'agent2',t}),B=t=>({w:'baek',t}),C=t=>({w:'baek2',t}),n=t=>({t}),H=t=>({w:'hwan',t}),U=t=>({w:'ung',t}),cl=c=>({clue:c}),fx=f=>({fx:f});
 export const WHO2={dojin2:['서도진 형사','dojin2'],baek2:['백무진 교수','baek2'],hwan:['환웅','hwan'],ung:['웅녀','ung'],seook:['윤서옥','seook'],agent2:['범이수','agent2']};
 export const CLUE2={

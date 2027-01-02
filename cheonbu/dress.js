@@ -1,6 +1,6 @@
 // 무대 꾸밈과, 깃발에 따라 바뀌는 것(돌문, 물, 빛기둥, 등불)
-import {T,scene,G,box,mat,glow,pool,lamp,lampOn,block,tex,frame} from './core.js?v=0241a942';
-import {plantPic} from './maps.js?v=0241a942';
+import {T,scene,G,box,mat,glow,pool,lamp,lampOn,block,tex,frame} from './core.js?v=703648ee';
+import {plantPic} from './maps.js?v=703648ee';
 // [그림, 칸 x, y, 키]
 const D={lab:[['lantern',9,3,1.5],['vase',2,3,1.5],['crate',9,8,1],['vase',12,3,1.5],['lantern',18,7,1.5],['info',9,11,1.35],['haetae',19,11,1.5]],
  hall:[['haetae',9,2,1.6],['haetae',12,2,1.6],['info',6,7,1.35],['info',14,15,1.35],['lantern',2,5,1.6],['vase',19,14,1.6],['lantern',23,14,1.6],['incense',31,7,1.4],['screen',31,10,2]],

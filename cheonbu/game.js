@@ -1,18 +1,18 @@
 // 천부인 1장: 진행, 대화, 수첩, 숨기
-import {T,$,G,view,scene,cam,resize,build,frame,Person,thing,find,walk,sees,ground,toScreen,loaded,tex,lampOn,lamp,glow,info} from './core.js?v=0241a942';
-import {MAPS,stand} from './maps.js?v=0241a942';
-import {MAPS2} from './maps2.js?v=0241a942';
-import {dress,dressTick} from './dress.js?v=0241a942';
-import {RELIC,LETTER} from './relics.js?v=0241a942';
-import {CH,CLUE2,SAY2,WHO2,EMO} from './chapters.js?v=0241a942';
-import {WHO,CLUE,LINK,SAY,OPEN,END} from './story.js?v=0241a942';
-import {MAPS3} from './maps3.js?v=0241a942';
-import {CH3,CLUE3,WHO3,EPS} from './episodes.js?v=0241a942';
-import {CH4,MAPS4,CLUE4} from './more.js?v=0241a942';
-import {SAY3,EMO3} from './lines.js?v=0241a942';
-import * as PZ2 from './puzzles2.js?v=0241a942';
-import * as PZ1 from './puzzles.js?v=0241a942';
-import {sfx,wake,music,say,hush,snd,air,foot} from './sound.js?v=0241a942';
+import {T,$,G,view,scene,cam,resize,build,frame,Person,thing,find,walk,sees,ground,toScreen,loaded,tex,lampOn,lamp,glow,info} from './core.js?v=703648ee';
+import {MAPS,stand} from './maps.js?v=703648ee';
+import {MAPS2} from './maps2.js?v=703648ee';
+import {dress,dressTick} from './dress.js?v=703648ee';
+import {RELIC,LETTER} from './relics.js?v=703648ee';
+import {CH,CLUE2,SAY2,WHO2,EMO} from './chapters.js?v=703648ee';
+import {WHO,CLUE,LINK,SAY,OPEN,END} from './story.js?v=703648ee';
+import {MAPS3} from './maps3.js?v=703648ee';
+import {CH3,CLUE3,WHO3,EPS} from './episodes.js?v=703648ee';
+import {CH4,MAPS4,CLUE4} from './more.js?v=703648ee';
+import {SAY3,EMO3} from './lines.js?v=703648ee';
+import * as PZ2 from './puzzles2.js?v=703648ee';
+import * as PZ1 from './puzzles.js?v=703648ee';
+import {sfx,wake,music,say,hush,snd,air,foot} from './sound.js?v=703648ee';
 const PZ={...PZ1,...PZ2};Object.assign(MAPS,MAPS2,MAPS3,MAPS4);Object.assign(CLUE,CLUE2,CLUE3,CLUE4);Object.assign(SAY,SAY2,SAY3);Object.assign(WHO,WHO2,WHO3);Object.assign(CH,CH3,CH4);Object.assign(EMO,EMO3);
 /* 장의 차례 */
 const ORD=EPS.flatMap(e=>e[0]),LAST=ORD[ORD.length-1],epOf=n=>EPS.find(e=>e[0].includes(n)),epNo=n=>EPS.indexOf(epOf(n))+1,posIn=n=>epOf(n)[0].indexOf(n)+1,nextOf=n=>ORD[ORD.indexOf(n)+1],DK='cheonbu-done',ORN=['첫째','둘째','셋째','넷째','다섯째','마지막'];
@@ -27,7 +27,7 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};cons
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 /* ----- 할 일 ----- */
 const GOAL=[['mirror0','책상 위의 청동거울을 살펴본다',()=>'mirror'],['uv','작업대에서 자외선등을 찾는다',()=>'uv'],['glyph','자외선등으로 거울 뒷면을 비춰 본다',()=>'mirror'],['office','소리가 난 교수 연구실로 간다',()=>'cup'],['rubbing','연구실에서 단서를 찾고 보관함을 연다',()=>!has('book')?'book':!has('watch')?'watch':!has('cup')?'cup':'lock'],['L1','수첩을 열어 서로 이어지는 단서를 잇는다',()=>'@note'],['hall','계단으로 아래층 전시실에 내려간다',()=>'stair'],['gallery','불빛을 피해 오른쪽 안쪽 방으로 간다',()=>'table'],['key','원탁에서 세 그림자를 맞춘다',()=>'table'],['yard','정면 유리문으로 나가 뒤뜰로 간다',()=>'gate'],['dolmen','고인돌의 일곱 별을 잇는다',()=>'dolmen'],['L2','수첩에서 사진과 이어지는 것을 찾는다',()=>'@note']];
-const goal=()=>{const c=X();if(!c)return GOAL.find(g=>!F(g[0]));const g=c.goals.find(g=>!F(g[0]));return g&&[g[0],Array.isArray(g[2])?`${g[1]} (${g[2].filter(k=>F(k)).length} / ${g[2].length})`:g[1],()=>Array.isArray(g[2])?g[2].find(k=>!F(k)):g[2]]};
+const goal=()=>{const c=X();if(!c)return GOAL.find(g=>!F(g[0]));const g=c.goals.find(g=>!F(g[0]));return g&&[g[0],Array.isArray(g[2])?`${g[1]} (${g[2].filter(k=>F(k)).length}/${g[2].length})`:g[1],()=>Array.isArray(g[2])?g[2].find(k=>!F(k)):g[2]]};
 function hud(){const g=goal();$('goal').hidden=!g;$('goal').innerHTML=g?`<b>할 일 <i>누르면 걸어갑니다</i></b>${g[1]}`:'';$('where').textContent=MAPS[S.m].name;$('nbtn').classList.toggle('ping',!!g&&g[2]()==='@note');$('ncount').textContent=S.c.length}
 /* ----- 대화 ----- */
 let talkQ=null;const pend=[],KN={fact:'실제 역사',tale:'전해 오는 이야기',made:'지어낸 이야기'};
@@ -152,7 +152,7 @@ const LN={2:'L8',3:'L9',4:'L10',5:'L11',6:'L12',7:'L13',8:'L14',9:'L15'};
 /* 장을 골라 시작할 때 이미 가지고 있을 단서: 지난 에피소드의 깨달음과, 이 에피소드의 앞 장에서 얻는 것 */
 const epBase=n=>{const e=epOf(n)[0],k=epNo(n),c=new Set(['L7','emblem',...(n===7?[]:['map9'])]);for(let i=2;i<k;i++)c.add(LN[i]);if(k>6)c.add('hat');for(const q of e.slice(0,e.indexOf(n)))for(const a in SAY)if(a.startsWith('b'+q+'_')||Object.values(CH[q].links).includes(a))for(const l of SAY[a])if(l.clue)c.add(l.clue);return[...c]}
 const BASE={2:['glyph','book','rubbing','cup','photo','bell','L1','L2']};BASE[3]=[...BASE[2],'altar','mural','diary','bell2','L3'];BASE[4]=[...BASE[3],'whale','pin','dagger2','L4'];BASE[5]=[...BASE[4],'cheom','starmap','letters','L5'];BASE[6]=[...BASE[5],'cheonje','herb','jade','reg','L6'];
-function titleBtns(){const s=load(),n=s&&(s.ch||1);$('cont').hidden=!s||!!s.f.end;if(s)$('cont').textContent=Object.keys(s.f).length?`이어하기 (에피소드 ${epNo(n)}, ${posIn(n)}장)`:`에피소드 ${epNo(n)}, ${posIn(n)}장 시작하기`;$('new').textContent='처음부터';$('chl').innerHTML=EPS.map((e,i)=>`<b>에피소드 ${i+1}. ${e[1]} <i>${e[0].filter(n=>done().includes(n)).length} / 6</i></b>`+e[0].map((n,j)=>isOpen(n)?`<button data-c="${n}">${j+1}장 ${NAMES[n]}</button>`:`<button disabled>${j+1}장 ???</button>`).join('')).join('')+'<p class="note">뒤 에피소드에는 앞 이야기의 비밀이 나옵니다. 차례대로 보는 것을 권합니다.</p>';$('chb').hidden=false;$('chl').hidden=true}
+function titleBtns(){const s=load(),n=s&&(s.ch||1);$('cont').hidden=!s||!!s.f.end;if(s)$('cont').textContent=Object.keys(s.f).length?`이어하기 (에피소드 ${epNo(n)}, ${posIn(n)}장)`:`에피소드 ${epNo(n)}, ${posIn(n)}장 시작하기`;$('new').textContent='처음부터';$('chl').innerHTML=EPS.map((e,i)=>`<details${e[0].includes(n||1)?' open':''}><summary>에피소드 ${i+1}. ${e[1]} <i>${e[0].filter(n=>done().includes(n)).length} / 6</i></summary>`+e[0].map((n,j)=>isOpen(n)?`<button data-c="${n}">${j+1}장 ${NAMES[n]}</button>`:`<button disabled>${j+1}장 ???</button>`).join('')+'</details>').join('')+'<p class="note">뒤 에피소드에는 앞 이야기의 비밀이 나옵니다. 차례대로 보는 것을 권합니다.</p>';$('chb').hidden=false;$('chl').hidden=true}
 $('chb').onclick=()=>{$('chl').hidden=!$('chl').hidden};$('chl').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;wake();const n=+b.dataset.c;n===1?start():start({v:1,ch:n,f:{},c:n>6?epBase(n):[...BASE[n]],m:CH[n].start})};
 for(const t of['f_wood','f_marble','f_carpet','w_beige','w_green','x_books','x_wood','x_metal','x_window'])tex(t,1);for(const t of['s_haram','s_guard','i_mirror','i_uv'])tex(t);
 $('new').onclick=()=>{wake();start()};$('cont').onclick=()=>{wake();start(load())};{const s=load();if(s&&s.f.end&&(s.ch||1)===1){localStorage.setItem('cheonbu-max',Math.max(2,+(localStorage.getItem('cheonbu-max')||1)));localStorage.setItem(KEY,JSON.stringify({v:1,ch:2,f:{},c:s.c,m:'trail'}))}}titleBtns();
