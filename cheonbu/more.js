@@ -1,10 +1,10 @@
 // 늘린 서른두 장(23~54). 무대는 gen.js가 씨앗으로 짓고, 할 일은 적힌 차례대로 길목에 놓인다.
 // C(번호, 제목, 첫 그림 이야기, 차례) 차례: M 무대, T 들어설 때의 말, P 사람, X 놀이나 살필 것, G 모으기, F 숨기, R 그림 이야기, L 수첩 잇기
-import {gen} from './gen.js?v=a8b826fa';
-import {parse,SAY3} from './lines.js?v=a8b826fa';
-import beams from './beams.js?v=a8b826fa';
+import {gen} from './gen.js?v=a7e15fe1';
+import {parse,SAY3} from './lines.js?v=a7e15fe1';
+import beams from './beams.js?v=a7e15fe1';
 export const CH4={},MAPS4={},CLUE4={};
-export const M=(theme,name,seed,o={})=>({k:'M',theme,name,seed,o}),T=s=>({k:'T',s}),P=(id,sheet,name,g,s)=>({k:'P',id,sheet,name,g,s}),X=(name,prop,g,pz,s,h)=>({k:'X',name,prop,g,pz,s,h}),G=(n,name,icon,g,s)=>({k:'G',n,name,icon,g,s}),F=(sheet,n=2)=>({k:'F',sheet,n}),R=(...r)=>({k:'R',r}),L=(pair,tip,s)=>({k:'L',pair,tip,s}),Q=(...pz)=>({k:'Q',pz});
+export const M=(theme,name,seed,o={})=>({k:'M',theme,name,seed,o}),T=s=>({k:'T',s}),P=(id,sheet,name,g,s)=>({k:'P',id,sheet,name,g,s}),X=(name,prop,g,pz,s,h)=>({k:'X',name,prop,g,pz,s,h}),G=(n,name,icon,g,s)=>({k:'G',n,name,icon,g,s}),F=(sheet,n=2)=>({k:'F',sheet,n}),R=(...r)=>({k:'R',r}),L=(pair,tip,s)=>({k:'L',pair,tip,s}),Q=(...pz)=>({k:'Q',pz}),A=(t,...o)=>({k:'A',t,o}),Z=(key,p)=>({...p,key});
 const ro=s=>{const c=s.charCodeAt(s.length-1)-0xac00,j=c>=0&&c<11172?c%28:0;return s+(j&&j!==8?'으로':'로')};
 export const K=(id,k,n,i,t)=>{CLUE4[id]={n,i,k,t}},dj=['dojin','s_dojin'];
 export function C(n,t,op,parts,o={}){const ttl={p:'c_title',h:t,s:o.s||''},c={t,pal:o.pal===undefined?dj:o.pal,open:[...op.map((q,i)=>({p:'x'+n,t:q,...(i?{z:1}:{})})),ttl],goals:[],on:{},ppl:{},th:{},links:{},foes:{},after:{},more:1};let cur=null,prev=null,last=null,ai=0,k=0,sc=-1,first=null;
@@ -13,13 +13,13 @@ export function C(n,t,op,parts,o={}){const ttl={p:'c_title',h:t,s:o.s||''},c={t,
  stages.forEach((st,si)=>{const id='g'+n+'abcd'[si],cnt=st.t.reduce((a,p)=>a+(p.k==='P'||p.k==='X'?1:p.k==='G'?Math.min(3,p.n):0),0),nx=stages[si+1],A=Math.max(3,Math.min(9,1+cnt+(nx?1:0)));
   const map=gen(id,st.theme,st.name,st.seed+n*3,A,st.o);MAPS4[id]=map;c.th[id]=[];c.ppl[id]=[];if(!si)c.start=id;ai=1;let fst=null;const fa={};
   const at=()=>map.A[Math.min(ai++,map.A.length-1)],add=(x)=>{last&&last.push(...x)};
-  for(const p of st.t){const f='x'+n+'_'+(++k),need=prev;if(p.k==='T'){c.on[id]=put(p.s,'b'+n+'_'+k);k||0;continue}
-   if(p.k==='R'){last.push({reel:p.r.map(q=>Array.isArray(q)?{p:q[0],t:q[1]}:{p:'x'+n,z:1,t:q}),id:'r'+n+'_'+k});continue}
-   if(p.k==='F'){st.f=p;continue}if(p.k==='Q'){last.push({p:p.pz[0],a:p.pz[1],f});continue}
+  for(const p of st.t){const kk=p.key||++k,f='x'+n+'_'+kk,need=prev;if(p.k==='T'){c.on[id]=put(p.s,'b'+n+'_'+kk);continue}
+   if(p.k==='R'){last.push({reel:p.r.map(q=>Array.isArray(q)?{p:q[0],t:q[1]}:{p:'x'+n,z:1,t:q}),id:'r'+n+'_'+kk});continue}
+   if(p.k==='F'){st.f=p;continue}if(p.k==='A'){last.push({ask:p.t,o:p.o.map(([l,s],i)=>[l,f+'_'+i,put(s,'b'+n+'_'+kk+'_'+i)])});continue}if(p.k==='Q'){last.push({p:p.pz[0],a:p.pz[1],f});continue}
    if(p.k==='L'){const lf='L'+n;c.links[p.pair.split('+').sort().join('+')]=lf;c.goals.push([lf,'수첩에서 이어지는 두 단서를 찾는다','@note']);c.tip=p.tip;put(p.s,lf);SAY3[lf].push({clue:lf});last=c.after[lf]=[];prev=lf;continue}
-   if(p.k==='P'){const[x,y]=at(),d=[put(p.s,'b'+n+'_'+k),{f}];c.ppl[id].push([p.id,p.sheet,x+.5,y+.5,p.name]);c.th[id].push({id:p.id,per:1,no:f,need,do:d});c.goals.push([f,p.g,p.id]);last=d}
-   if(p.k==='X'){const[x,y]=at(),d=[];if(p.pz){const a={...p.pz[1]};a.t=a.t||p.name;d.push({p:p.pz[0],a,f})}else d.push({f});if(p.s)d.push(put(p.s,'b'+n+'_'+k));map.props.push([p.prop,x,y-1,p.h]);c.th[id].push({id:f,x:x+.5,y:y+.1,n:p.name,h:1.5,no:f,need,do:d});c.goals.push([f,p.g,f]);last=d}
-   if(p.k==='G'){const ids=[],end=[{f}];const b=ai;for(let i=0;i<p.n;i++){const q=map.A[Math.min(b+i%Math.min(3,p.n),map.A.length-1)],[u,v]=[[-1.5,-.5],[1.5,.5],[0,1.6],[1.4,-1.4]][(i+(i/3|0)*2)%4],gi=f+'_'+i;ids.push(gi);c.th[id].push({id:gi,i:p.icon,x:q[0]+.5+u,y:q[1]+.5+v,n:p.name,h:.9,no:gi,need,do:[{f:gi},{all:ids,then:end}]})}ai=b+Math.min(3,p.n);if(p.s)end.push(put(p.s,'b'+n+'_'+k));c.goals.push([f,p.g,ids]);last=end}
+   if(p.k==='P'){const[x,y]=at(),d=[put(p.s,'b'+n+'_'+kk),{f}];c.ppl[id].push([p.id,p.sheet,x+.5,y+.5,p.name]);c.th[id].push({id:p.id,per:1,no:f,need,do:d});c.goals.push([f,p.g,p.id]);last=d}
+   if(p.k==='X'){const[x,y]=at(),d=[];if(p.pz){const a={...p.pz[1]};a.t=a.t||p.name;d.push({p:p.pz[0],a,f})}else d.push({f});if(p.s)d.push(put(p.s,'b'+n+'_'+kk));map.props.push([p.prop,x,y-1,p.h]);c.th[id].push({id:f,x:x+.5,y:y+.1,n:p.name,h:1.5,no:f,need,do:d});c.goals.push([f,p.g,f]);last=d}
+   if(p.k==='G'){const ids=[],end=[{f}];const b=ai;for(let i=0;i<p.n;i++){const q=map.A[Math.min(b+i%Math.min(3,p.n),map.A.length-1)],[u,v]=[[-1.5,-.5],[1.5,.5],[0,1.6],[1.4,-1.4]][(i+(i/3|0)*2)%4],gi=f+'_'+i;ids.push(gi);c.th[id].push({id:gi,i:p.icon,x:q[0]+.5+u,y:q[1]+.5+v,n:p.name,h:.9,no:gi,need,do:[{f:gi},{all:ids,then:end}]})}ai=b+Math.min(3,p.n);if(p.s)end.push(put(p.s,'b'+n+'_'+kk));c.goals.push([f,p.g,ids]);last=end}
    if(p.k!=='T')fa[ai-1]=f;prev=f;if(!fst){fst=f;if(st.f){const a=map.A,w=[];for(let i=0;i<st.f.n;i++){const[u,v]=a[Math.min(1+i,a.length-1)],[u0,v0]=a[Math.min(i,a.length-2)];const mx=(u+u0)/2,my=(v+v0)/2;Math.abs(u-u0)>=Math.abs(v-v0)?w.push([[mx+.5,my-4.5],[mx+.5,my+5.5]]):w.push([[mx-4.5,my+.5],[mx+5.5,my+.5]])}c.foes[id]={sh:st.f.sheet,f:w,until:f,say:n>100&&st.o.old?'b_caught7':'b_caught',safe:[map.start]}}}}
   map.gates=map.gates.filter(g=>fa[g[4]-1]).map(g=>[...g.slice(0,4),fa[g[4]-1]]);if(nx){const f='x'+n+'_go'+si,[x,y]=at(),d=[{f},{go:'g'+n+'abcd'[si+1]}];map.props.push(['info',x+1,y-1,1.3]);c.th[id].push({id:f,x:x+.5,y:y+.5,n:ro(nx.name)+' 가는 길',h:1.4,need:prev,do:d});c.goals.push([f,`${ro(nx.name)} 간다`,f]);prev=f;last=null}});
  last.push({end:1});CH4[n]=c}
