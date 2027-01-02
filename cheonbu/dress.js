@@ -1,6 +1,6 @@
 // 무대 꾸밈과, 깃발에 따라 바뀌는 것(돌문, 물, 빛기둥, 등불)
-import {T,scene,G,box,mat,glow,pool,lamp,lampOn,block,tex,frame} from './core.js?v=c5ec6a06';
-import {plantPic} from './maps.js?v=c5ec6a06';
+import {T,scene,G,box,mat,glow,pool,lamp,lampOn,block,tex,frame} from './core.js?v=42b09abd';
+import {plantPic} from './maps.js?v=42b09abd';
 // [그림, 칸 x, y, 키]
 const D={lab:[['lantern',9,3,1.5],['vase',2,3,1.5],['crate',9,8,1],['vase',12,3,1.5],['lantern',18,7,1.5],['info',9,11,1.35],['haetae',19,11,1.5]],
  hall:[['haetae',9,2,1.6],['haetae',12,2,1.6],['info',6,7,1.35],['info',14,15,1.35],['lantern',2,5,1.6],['vase',19,14,1.6],['lantern',23,14,1.6],['incense',31,7,1.4],['screen',31,10,2]],
@@ -22,6 +22,9 @@ const FIRE={lantern:['#ffd08a',3.4,.5],brazier:['#ff9040',4,.7],camp:['#ffa050',
 const SL={trail:[[17,3.05,3,1.9,'b2_tower']],river:[[22.5,6.1,2.5,2.1,'b3_whale']],plain:[[20.6,9.95,2.4,2.1,'b4_tower']],taebaek:[[15.5,3.1,3,1.8,'b5_lamps']],vault:[[20,9,3,2.2,'b6_door',1]]};
 let slabs=[],misc=[],LT=[];
 export function dress(m){slabs=[];misc=[];LT=[];const M=G.map.M,mw=G.map.w;
+ for(const[a,b,x,y,h,f,ch]of M.swap||[]){const on=()=>G.F(f)||ch&&G.ch>ch,S=[a,b].map(n=>{plantPic(n,x+.5,y+.6,h);return G.bill[G.bill.length-1]});misc.push(()=>{const o=!!on();S[0].visible=!o;S[1].visible=o})}
+ if(m==='sinsi'&&G.ch===22){plantPic('teatable',16.5,20.2,1.3);block(16,19);plantPic('ribbon',12.5,13.6,3.2);block(12,13);plantPic('ribbon',20.3,15.4,3.2);block(20,15);[['lotus',12.4,11.6,1.3],['canola',13.4,12.2,.9],['lotus',17.6,11.4,1.5],['camellia',19,12,1.5],['canola',18.3,12.6,.9],['lotus',11.2,12.4,1],['canola',16.2,11.7,.8]].forEach(q=>plantPic(...q))}
+ if(m==='gaeunpo')misc.push(()=>{const b=G.shipM;if(b&&(G.shipGo||G.ch>15)){b.visible=true;b.position.x+=(19.5-b.position.x)*.012;b.position.z+=(6.2-b.position.z)*.012}});
  for(const[x,y,w,h,f]of M.gates||[]){const g=new T.Group(),t=mat('al',{t:'w_altar'}),on=G.F(f);box(g,w,1.5,h*.6,x+w/2,0,y+h/2,t);box(g,w*.7,.2,.05,x+w/2,.8,y+h*.5+h*.33,mat('gp',{t:'x_gold'}));scene.add(g);g.position.y=on?-1.7:0;slabs.push({g,f,h:1.6});if(!on){for(let i=x;i<x+w;i++)for(let j=y;j<y+h;j++)G.map.b[j*mw+i]=1;let o=0;misc.push(()=>{if(!o&&G.F(f)){o=1;for(let i=x;i<x+w;i++)for(let j=y;j<y+h;j++)G.map.b[j*mw+i]=0}})}}
  for(const[x,y,c,r,f,h]of M.lights||[]){const l=lamp(x,h,y,c,r,1,{fl:.2,g:1.6}),s=()=>G.F(f)||M.dark&&G.ch!==M.dark;let on=!!s();lampOn(l,on);misc.push(()=>{if(!!s()!==on){on=!on;lampOn(l,on);for(const b of G.bill)b.lit=0}})}
  if(M.dark&&G.ch!==M.dark){scene.background.set(0x8fb0d0);scene.fog.color.set(0x8fb0d0);G.map.amb={c:0xfff0e0,p:.85};scene.children.forEach(o=>{if(o.isAmbientLight){o.color.set(0xfff0e0);o.intensity=2.1}})}

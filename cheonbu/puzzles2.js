@@ -1,7 +1,7 @@
 // 에피소드 2~9의 새 놀이. bot()은 검사용: 다음에 할 손짓을 알려 준다
-import {$} from './core.js?v=c5ec6a06';
-import {sfx} from './sound.js?v=c5ec6a06';
-import {open,canvas,at,hint,win} from './puzzles.js?v=c5ec6a06';
+import {$} from './core.js?v=42b09abd';
+import {sfx} from './sound.js?v=42b09abd';
+import {open,canvas,at,hint,win} from './puzzles.js?v=42b09abd';
 const pic=n=>{const i=new Image();i.src='img/'+n+'.webp'+(window.VER||'');return i};
 const cover=(g,i,w,h,y=.4,d='#0b0d18a0')=>{if(i.width){const k=Math.max(w/i.width,h/i.height),W=i.width*k,H=i.height*k;g.drawImage(i,(w-W)/2,(h-H)*y,W,H)}else{g.fillStyle='#141830';g.fillRect(0,0,w,h)}g.fillStyle=d;g.fillRect(0,0,w,h)};
 const loop=(c,f)=>{let l=0;const r=t=>{if(!c.isConnected)return;f(Math.min(.05,(t-l)/1000||0),t/1000);l=t;requestAnimationFrame(r)};requestAnimationFrame(r)};
@@ -24,7 +24,7 @@ export async function song(o){const quit=open(o.t,o.h,'<canvas id="pzc" class="t
  loop(c,dt=>{now+=dt;const T=now-t0;cover(g,im,340,380,.3,'#0b0d18b8');for(let l=0;l<3;l++){fl[l]=Math.max(0,fl[l]-dt*4);g.fillStyle=`rgba(255,255,255,${.04+fl[l]*.16})`;g.fillRect(l*113.4+4,0,105,380);g.strokeStyle=CO[l];g.lineWidth=3;g.beginPath();g.arc(l*113.4+57,Y,30,0,7);g.stroke()}
   let ln=-1;if(play){for(const n of N){const y=Y-(n.t-T)*165;if(n.d){ln=Math.max(ln,n.i);continue}if(n.t-T<-.3){n.d=2;miss++;continue}if(n.t-T<.5)ln=Math.max(ln,n.i);if(y<-30)continue;g.fillStyle=CO[n.l];g.beginPath();g.arc(n.l*113.4+57,y,23,0,7);g.fill();g.fillStyle='#fff8';g.beginPath();g.arc(n.l*113.4+50,y-7,7,0,7);g.fill()}$('pzn').textContent=`맞은 소리 ${hit} / ${N.length}`;if(N.every(n=>n.d))end()}
   for(let i=fx.length;i--;){const f=fx[i];f[1]+=dt*3;if(f[1]>1){fx.splice(i,1);continue}g.strokeStyle=`rgba(255,246,200,${1-f[1]})`;g.lineWidth=5;g.beginPath();g.arc(f[0],Y,30+f[1]*34,0,7);g.stroke()}
-  const s=o.L[Math.max(0,ln)];g.font='700 21px "Gowun Batang",serif';g.textAlign='center';g.fillStyle='#fff3cf';g.strokeStyle='#000a';g.lineWidth=5;if(play||done){g.strokeText(s,170,40);g.fillText(s,170,40)}});
+  const s=o.L[Math.max(0,ln)];g.font='700 21px "Gowun Batang",serif';g.textAlign='center';g.fillStyle='#fff3cf';g.strokeStyle='#000a';g.lineWidth=5;if(play||done){g.fillStyle='#0b0d18e6';g.fillRect(0,0,340,60);g.fillStyle='#fff3cf';g.strokeText(s,170,40);g.fillText(s,170,40)}});
  window.PZ={bot(){if(done)return{wait:200};if(!play)return{sel:'#pzo'};const T=now-t0,n=N.find(n=>!n.d);if(!n)return{wait:60};return Math.abs(n.t-T)<.14||n.t<T?{tap:[n.l*113.4+57,Y],fast:1}:{wait:15}}};return Promise.race([quit,ok])}
 /* 다섯 방향의 춤: 소매가 가리키는 쪽으로 민다. Q: 0 위 1 오른쪽 2 아래 3 왼쪽 4 가운데 */
 export async function dance(o){const quit=open(o.t,o.h,'<canvas id="pzc"></canvas><p id="pzn" class="cnt"></p>');const[c,g]=canvas(340,330),im=pic(o.img),mk=pic('i_cmask'),Q=o.Q,V=[[0,-1],[1,0],[0,1],[-1,0],[0,0]],NM=['북','동','남','서','가운데'],CO=['#6a7ab0','#4aa0c0','#d8584a','#f0ece0','#f0c850'];let n=0,t=0,bad=0,sw=0,done=false,dr=null,rs;const ok=new Promise(r=>rs=r);hint(['화살표 쪽으로 손가락을 민다. 가운데는 짧게 누른다.','늦어도 괜찮다. 같은 몸짓을 다시 기다려 준다.']);const msg=()=>$('pzn').textContent=done?'춤이 이어졌다!':`${NM[Q[n]]}쪽 몸짓, ${n} / ${Q.length}`.replace('가운데쪽','가운데');msg();

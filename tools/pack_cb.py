@@ -16,7 +16,7 @@ for f in sorted(glob.glob('s_*.webp')):                    # 사람: 5방향 x 4
     for (r,c),a in S.items():
         q=small(img(a),k);cx=torso(a)*k;im.alpha_composite(q,(max(c*200,min(c*200+200-q.width,round(c*200+100-cx))),max(r*250,r*250+248-q.height)))
     im.save(OUT+n+'.webp',quality=90,method=6,exact=True)
-for sh,N in(('p_face','haram haram2 guard baek agent dojin'),('p_face2','dojin2 baek2 hwan ung seook agent2'),('p_face3','haram3 haram4 haram5 guard3 dojin3 baek3'),('p_face4','al yu heo seo cheo seol'),('p_face5','mago bari cha cha2 king agent3')):
+for sh,N in(('p_face','haram haram2 guard baek agent dojin'),('p_face2','dojin2 baek2 hwan ung seook agent2'),('p_face3','haram3 haram4 haram5 guard3 dojin3 baek3'),('p_face4','al yu heo seo cheo seol'),('p_face5','mago bari cha cha2 king agent3'),('p_face6','jumong suro ala heoy hana cheoyong'),('p_face7','vil fisher father guard4 haram6 dojin4')):
     if not find(sh) or (only and sh not in only):continue
     S=cut(sh,3,2);need(S,sh,3,2)
     for k,n in zip([(r,c) for r in range(2) for c in range(3)],N.split()):
@@ -30,11 +30,11 @@ if find('i_rel3') and (not only or 'i_rel3' in only):              # 고증을 �
     S=cut('i_rel3',2,1);need(S,'i_rel3',2,1)
     for k,n in zip([(0,0),(0,1)],('r5','r20')):
         if k in S:a=img(S[k]);small(a,min(1,300/max(a.size))).save(OUT+f'i_{n}.webp',quality=90,method=6)
-for sh,N in(('t_prop','monstera lantern crate screen haetae incense onggi vase brazier jangseung info camp'),('t_prop2','well willow boat pasa loom lighthouse masks dolh canola camellia lotus teabush')):
+for sh,N in(('t_prop','monstera lantern crate screen haetae incense onggi vase brazier jangseung info camp'),('t_prop2','well willow boat pasa loom lighthouse masks dolh canola camellia lotus teabush'),('t_prop3','target drum handwall coral arch teatable netrack candle firelit firecold dolfall ribbon')):
     if not find(sh) or (only and sh not in only):continue
     S=cut(sh,4,3);need(S,sh,4,3)
     for k,n in zip([(r,c) for r in range(3) for c in range(4)],N.split()):
-        if k in S:a=img(S[k]);small(a,min(1,(420 if sh=='t_prop2' else 300)/a.height)).save(OUT+f'n_{n}.webp',quality=88,method=6)
+        if k in S:a=img(S[k]);small(a,min(1,(300 if sh=='t_prop' else 420)/a.height)).save(OUT+f'n_{n}.webp',quality=88,method=6)
 if find('t_tree') and not os.path.exists(OUT+'n_pine.webp'):
     S=cut('t_tree',4,2);need(S,'t_tree',4,2)
     for k,n in zip([(r,c) for r in range(2) for c in range(4)],'pine zelkova cherry maple sacred boulder reed fir'.split()):
