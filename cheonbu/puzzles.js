@@ -1,6 +1,6 @@
 // 수수께끼 넷: 거울의 고리, 서랍 자물쇠, 세 그림자, 일곱 별
-import {$,tex} from './core.js?v=703648ee';
-import {sfx} from './sound.js?v=703648ee';
+import {$,tex} from './core.js?v=a2eab3b1';
+import {sfx} from './sound.js?v=a2eab3b1';
 export const close=()=>{$('puz').hidden=true;$('puz').innerHTML=''};
 export function open(title,help,body){const e=$('puz');e.hidden=false;e.innerHTML=`<div class="pz"><header><h2>${title}</h2><button id="pzx" aria-label="그만두기">✕</button></header><p>${help}</p>${body}<button id="pzh" class="ghost">힌트 보기</button><p id="pzt" class="hint" hidden></p></div>`;return new Promise(r=>$('pzx').onclick=()=>{close();r(false)})}
 export const canvas=(w,h)=>{const c=$('pzc'),d=Math.min(2.5,devicePixelRatio||1);c.width=w*d;c.height=h*d;c.style.aspectRatio=w+'/'+h;const g=c.getContext('2d');g.scale(d,d);return[c,g]};

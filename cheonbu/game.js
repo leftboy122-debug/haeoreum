@@ -1,18 +1,18 @@
 // 천부인 1장: 진행, 대화, 수첩, 숨기
-import {T,$,G,view,scene,cam,resize,build,frame,Person,thing,find,walk,sees,ground,toScreen,loaded,tex,lampOn,lamp,glow,info} from './core.js?v=703648ee';
-import {MAPS,stand} from './maps.js?v=703648ee';
-import {MAPS2} from './maps2.js?v=703648ee';
-import {dress,dressTick} from './dress.js?v=703648ee';
-import {RELIC,LETTER} from './relics.js?v=703648ee';
-import {CH,CLUE2,SAY2,WHO2,EMO} from './chapters.js?v=703648ee';
-import {WHO,CLUE,LINK,SAY,OPEN,END} from './story.js?v=703648ee';
-import {MAPS3} from './maps3.js?v=703648ee';
-import {CH3,CLUE3,WHO3,EPS} from './episodes.js?v=703648ee';
-import {CH4,MAPS4,CLUE4} from './more.js?v=703648ee';
-import {SAY3,EMO3} from './lines.js?v=703648ee';
-import * as PZ2 from './puzzles2.js?v=703648ee';
-import * as PZ1 from './puzzles.js?v=703648ee';
-import {sfx,wake,music,say,hush,snd,air,foot} from './sound.js?v=703648ee';
+import {T,$,G,view,scene,cam,resize,build,frame,Person,thing,find,walk,sees,ground,toScreen,loaded,tex,lampOn,lamp,glow,info} from './core.js?v=a2eab3b1';
+import {MAPS,stand} from './maps.js?v=a2eab3b1';
+import {MAPS2} from './maps2.js?v=a2eab3b1';
+import {dress,dressTick} from './dress.js?v=a2eab3b1';
+import {RELIC,LETTER} from './relics.js?v=a2eab3b1';
+import {CH,CLUE2,SAY2,WHO2,EMO} from './chapters.js?v=a2eab3b1';
+import {WHO,CLUE,LINK,SAY,OPEN,END} from './story.js?v=a2eab3b1';
+import {MAPS3} from './maps3.js?v=a2eab3b1';
+import {CH3,CLUE3,WHO3,EPS} from './episodes.js?v=a2eab3b1';
+import {CH4,MAPS4,CLUE4} from './more.js?v=a2eab3b1';
+import {SAY3,EMO3} from './lines.js?v=a2eab3b1';
+import * as PZ2 from './puzzles2.js?v=a2eab3b1';
+import * as PZ1 from './puzzles.js?v=a2eab3b1';
+import {sfx,wake,music,say,hush,snd,air,foot} from './sound.js?v=a2eab3b1';
 const PZ={...PZ1,...PZ2};Object.assign(MAPS,MAPS2,MAPS3,MAPS4);Object.assign(CLUE,CLUE2,CLUE3,CLUE4);Object.assign(SAY,SAY2,SAY3);Object.assign(WHO,WHO2,WHO3);Object.assign(CH,CH3,CH4);Object.assign(EMO,EMO3);
 /* 장의 차례 */
 const ORD=EPS.flatMap(e=>e[0]),LAST=ORD[ORD.length-1],epOf=n=>EPS.find(e=>e[0].includes(n)),epNo=n=>EPS.indexOf(epOf(n))+1,posIn=n=>epOf(n)[0].indexOf(n)+1,nextOf=n=>ORD[ORD.indexOf(n)+1],DK='cheonbu-done',ORN=['첫째','둘째','셋째','넷째','다섯째','마지막'];

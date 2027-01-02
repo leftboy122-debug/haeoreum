@@ -1,7 +1,7 @@
 // 무대를 지어내는 틀: 씨앗(seed)이 같으면 늘 같은 무대가 나온다.
 // 길목(A)마다 할 일이 하나씩 놓이고, 길목 사이는 반드시 걸어서 갈 수 있다.
-import {T,scene,G,box,cyl,mat,glow,lamp,block} from './core.js?v=703648ee';
-import {stand,tree,rock,reed,pillar,stoneLamp,plantPic} from './maps.js?v=703648ee';
+import {T,scene,G,box,cyl,mat,glow,lamp,block} from './core.js?v=a2eab3b1';
+import {stand,tree,rock,reed,pillar,stoneLamp,plantPic} from './maps.js?v=a2eab3b1';
 const TH={
  mount:{f:'g',p:'d',day:1.9,sky:0x7f9cb4,amb:[0xf0e8dc,.85],sun:1,far:'g',tr:[0,2],de:[['cairn',1.3],['candle',1.2]],rk:1},
  forest:{f:'g',p:'d',day:1.9,sky:0x24405a,amb:[0xbcd0e8,.8],sun:1,tr:[0,1],de:[['canola',.9],['camellia',1.6]],rk:1},
