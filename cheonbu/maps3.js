@@ -1,8 +1,8 @@
 // 에피소드 2~9의 무대
 // gates: [x, y, 너비, 높이, 깃발] 깃발이 서면 내려가는 돌문. lights: [x, y, 빛깔, 반지름, 깃발, 높이] 깃발이 서면 켜지는 불
 // q: [x, y, 너비, 높이, 1|2] 1은 첫째 모습에서만, 2는 둘째 모습에서만 지나갈 수 있다. mode: 모습 바꾸기
-import {T,scene,G,box,cyl,mat,glow,pool,lamp,block,tex} from './core.js?v=42b09abd';
-import {stand,desk,shelf,vitrine,pillar,bench,stoneLamp,tree,rock,door,reed,plantPic} from './maps.js?v=42b09abd';
+import {T,scene,G,box,cyl,mat,glow,pool,lamp,block,tex} from './core.js?v=304647f0';
+import {stand,desk,shelf,vitrine,pillar,bench,stoneLamp,tree,rock,door,reed,plantPic} from './maps.js?v=304647f0';
 const grp=()=>{const g=new T.Group();scene.add(g);return g},K=(c,o)=>mat('k'+c,{c,...o}),TL=(m,k)=>(m.userData.tile=k,m),ST=()=>TL(mat('al',{t:'w_altar'}),1.5),CL=()=>TL(mat('cf',{t:'w_cliff'}),2.4),BS=()=>TL(mat('bs',{t:'x_basalt'}),1.6);
 const ball=(x,y,r,m,h=.7)=>{const o=new T.Mesh(new T.DodecahedronGeometry(r,0),m);o.position.set(x,r*h*.55,y);o.scale.y=h;o.rotation.y=x*3+y;scene.add(o);return o};
 const pic=(n,x,y,h,b=1)=>{plantPic(n,x+.5,y+.6,h);if(b)block(x,y)};

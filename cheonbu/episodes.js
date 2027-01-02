@@ -1,5 +1,5 @@
 // 에피소드 2~9 (7~22장). 꼴은 chapters.js와 같다. 더한 것: ppl의 again(다시 걸 말), duo(둘이 번갈아), who(누가 밟는가), md(어느 모습으로), tip(수첩 실마리)
-import beams from './beams.js?v=42b09abd';
+import beams from './beams.js?v=304647f0';
 export const EPS=[[1,6,'단군','신화가 아니었다'],[7,8,'박혁거세와 알영','알에서 나온 한 쌍'],[9,10,'주몽','강이 열어 준 길'],[11,12,'수로왕과 허황옥','거북아, 머리를 내어라'],[13,14,'연오랑과 세오녀','해를 짠 사람'],[15,16,'처용','병을 막는 얼굴'],[17,18,'설문대할망','섬을 만든 손'],[19,20,'해가 둘이던 때','하늘이 땅이었을 때'],[21,22,'바리데기','돌아가지 않은 이들']];
 export const WHO3={al:['알영','al'],yu:['유화','yu'],heo:['허황옥','heo'],seo:['등대지기 할머니','seo'],cheo:['섬마을 의사','cheo'],seol:['해녀 할망','seol'],mago:['마고','mago'],bari:['바리','bari'],cha:['차연 이사장','cha'],hyeok:['혁거세','king'],jumong:['주몽','jumong'],suro:['수로','suro'],ala:['젊은 알영','ala'],heoy:['젊은 허황옥','heoy'],vil:['마을 사람','vil'],fisher:['강가의 어부','fisher'],sailor:['뱃사람','vil'],father:['아이 아버지','father']};
 const f=(n,i,t)=>({n,i,k:'fact',t}),l=(n,i,t)=>({n,i,k:'tale',t}),m=(n,i,t)=>({n,i,k:'made',t});
@@ -45,7 +45,7 @@ export const CLUE3={
  iron:l('쇠 지팡이와 쇠 신','iron','바리공주는 일곱째 딸이라고 버려졌지만, 병든 부모를 살릴 약수를 찾아 저승길을 걸었다. 굿에서 죽은 이를 이끄는 신으로 모셔 왔다.'),
  boat9:m('촛불을 실은 종이배','boat9','강은 사람의 무게를 재지 않는다. 기억의 무게만 잰다.'),
  L15:m('같은 길','iron','버려진 딸이 걸은 길과, 딸을 잃은 어머니가 걸은 길은 같은 길이었다.'),
- flowers3:l('세 송이 꽃','flr','살이 돋는 꽃, 피가 도는 꽃, 숨이 트이는 꽃. 바리공주 이야기에서 죽은 이를 살리는 꽃들이다.')};
+ flowers3:l('세 송이 꽃','flr','살이 돋는 꽃, 피가 도는 꽃, 숨이 트이는 꽃. 저승의 꽃밭에 핀다는, 죽은 이를 되살리는 꽃들이다. 제주 무가의 서천꽃밭에도 살살이꽃, 피살이꽃, 숨살이꽃이 나온다.')};
 const ttl=(h,s)=>({p:'c_title',h,s}),per=(id,no,again,do_,x={})=>({id,per:1,no,again,do:do_,...x}),dj=['dojin','s_dojin'];
 const torches=(k,P,n)=>P.map(([x,y],i)=>({id:k+(i+1),x,y,n:n||'꺼진 횃불',h:1.3,no:`b${k}_f${i+1}`,need:i?`b${k}_f${i}`:null,do:[{f:`b${k}_f${i+1}`},k==='13'?`b13_fire${i+1}`:`b14_f${i+1}`]}));
 export const CH3={
