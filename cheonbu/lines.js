@@ -510,5 +510,8 @@ export const TEXT=`
 차 하나. 하나의 방이요.
 하3 좋아요. 자, 들어오세요. 마침 물이 끓었어요.
 `;
-const W={하:'haram',환:'guard',도:'dojin',이:'agent2',알:'al',유:'yu',허:'heo',세:'seo',처:'cheo',설:'seol',마:'mago',바:'bari',차:'cha',혁:'hyeok',몽:'jumong',수:'suro',영:'ala',황:'heoy',촌:'vil',어:'fisher',공:'sailor',아:'father'},FX={crash:1,rumble:1,win:1};
-export const SAY3={},EMO3={};{let k=null,ac=null;for(const r of TEXT.split('\n')){const s=r.trim();if(!s)continue;if(s[0]==='@'){SAY3[k=s.slice(1)]=[];continue}const L=SAY3[k];if(s[0]==='>'){(ac=ac||[]).push(s.slice(1).split(' '));continue}if(ac&&!/^[+!]/.test(s)){L.ac=L.ac||{};L.ac[L.length]=ac;ac=null}if(s[0]==='+')L.push({clue:s.slice(1)});else if(s[0]==='!')L.push({fx:s.slice(1)});else{const m=s.match(/^(.)(\d?) (.*)$/);if(m[1]==='나')L.push({t:m[3]});else{if(m[2])EMO3[k+'_'+L.length]=({haram:'haram',agent2:'agent',guard:'guard',dojin:'dojin',cha:'cha'})[W[m[1]]]+m[2];L.push({w:W[m[1]],t:m[3]})}}}}
+const W={하:'haram',환:'guard',도:'dojin',이:'agent2',알:'al',유:'yu',허:'heo',세:'seo',처:'cheo',설:'seol',마:'mago',바:'bari',차:'cha',혁:'hyeok',몽:'jumong',수:'suro',영:'ala',황:'heoy',촌:'vil',어:'fisher',공:'sailor',아:'father',모:'mo',탈:'tal',율:'yuri',연:'yeon',무:'mu',대:'dae',소:'so',벽:'byeok',구:'gu',할:'granny',남:'nam',웅:'hwany'},FX={crash:1,rumble:1,win:1};
+export const SAY3={},EMO3={};
+export function parse(TX){let k=null,ac=null;for(const r of TX.split('\n')){const s=r.trim();if(!s)continue;if(s[0]==='@'){SAY3[k=s.slice(1)]=[];continue}const L=SAY3[k];if(s[0]==='>'){(ac=ac||[]).push(s.slice(1).split(' '));continue}if(ac&&!/^[+!]/.test(s)){L.ac=L.ac||{};L.ac[L.length]=ac;ac=null}if(s[0]==='+')L.push({clue:s.slice(1)});else if(s[0]==='!')L.push({fx:s.slice(1)});else{const m=s.match(/^(.)(\d?) (.*)$/);if(m[1]==='나')L.push({t:m[3]});else{if(m[2]){const e=({haram:'haram',agent2:'agent',guard:'guard',dojin:'dojin',cha:'cha',seol:'seol',yu:'yu',mago:'mago',bari:'bari',al:'al'})[W[m[1]]];if(e)EMO3[k+'_'+L.length]=e+m[2]}L.push({w:W[m[1]],t:m[3]})}}}}
+parse(TEXT);
+for(let i=8;i<16;i++)SAY3['L'+i].push({clue:'L'+i});
