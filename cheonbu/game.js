@@ -1,20 +1,20 @@
 // 천부인 1장: 진행, 대화, 수첩, 숨기
-import {T,$,G,view,scene,cam,resize,build,frame,Person,thing,find,walk,sees,ground,toScreen,loaded,tex,lampOn,lamp,glow,info} from './core.js?v=0471258b';
-import {MAPS,stand} from './maps.js?v=0471258b';
-import {MAPS2} from './maps2.js?v=0471258b';
-import {dress,dressTick} from './dress.js?v=0471258b';
-import {RELIC,LETTER} from './relics.js?v=0471258b';
-import {CH,CLUE2,SAY2,WHO2,EMO} from './chapters.js?v=0471258b';
-import {WHO,CLUE,LINK,SAY,OPEN,END} from './story.js?v=0471258b';
-import {MAPS3} from './maps3.js?v=0471258b';
-import {CH3,CLUE3,WHO3,EPS} from './episodes.js?v=0471258b';
-import {CH4,MAPS4,CLUE4} from './more.js?v=0471258b';
-import {SAY3,EMO3} from './lines.js?v=0471258b';
-import {EPS2,SOON,WHO4} from './seogo.js?v=0471258b';
-import * as PZ3 from './puzzles3.js?v=0471258b';
-import * as PZ2 from './puzzles2.js?v=0471258b';
-import * as PZ1 from './puzzles.js?v=0471258b';
-import {sfx,wake,music,say,hush,snd,air,foot} from './sound.js?v=0471258b';
+import {T,$,G,view,scene,cam,resize,build,frame,Person,thing,find,walk,sees,ground,toScreen,loaded,tex,lampOn,lamp,glow,info} from './core.js?v=a8b826fa';
+import {MAPS,stand} from './maps.js?v=a8b826fa';
+import {MAPS2} from './maps2.js?v=a8b826fa';
+import {dress,dressTick} from './dress.js?v=a8b826fa';
+import {RELIC,LETTER} from './relics.js?v=a8b826fa';
+import {CH,CLUE2,SAY2,WHO2,EMO} from './chapters.js?v=a8b826fa';
+import {WHO,CLUE,LINK,SAY,OPEN,END} from './story.js?v=a8b826fa';
+import {MAPS3} from './maps3.js?v=a8b826fa';
+import {CH3,CLUE3,WHO3,EPS} from './episodes.js?v=a8b826fa';
+import {CH4,MAPS4,CLUE4} from './more.js?v=a8b826fa';
+import {SAY3,EMO3} from './lines.js?v=a8b826fa';
+import {EPS2,SOON,WHO4} from './seogo.js?v=a8b826fa';
+import * as PZ3 from './puzzles3.js?v=a8b826fa';
+import * as PZ2 from './puzzles2.js?v=a8b826fa';
+import * as PZ1 from './puzzles.js?v=a8b826fa';
+import {sfx,wake,music,say,hush,snd,air,foot} from './sound.js?v=a8b826fa';
 /* 한 엔진으로 두 권을 돌린다: window.BOOK이 seogo면 「황제의 서고」 */
 const B2=window.BOOK==='seogo',BK=B2?'seogo':'cheonbu',EPL=B2?EPS2:EPS;
 const PZ={...PZ1,...PZ2,...PZ3};Object.assign(MAPS,MAPS2,MAPS3,MAPS4);Object.assign(CLUE,CLUE2,CLUE3,CLUE4);Object.assign(SAY,SAY2,SAY3);Object.assign(WHO,WHO2,WHO3,WHO4);Object.assign(CH,CH3,CH4);Object.assign(EMO,EMO3);
