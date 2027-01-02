@@ -1,7 +1,7 @@
 // 무대를 지어내는 틀: 씨앗(seed)이 같으면 늘 같은 무대가 나온다.
 // 길목(A)마다 할 일이 하나씩 놓이고, 길목 사이는 반드시 걸어서 갈 수 있다.
-import {T,scene,G,box,cyl,mat,glow,lamp,block} from './core.js?v=a2eab3b1';
-import {stand,tree,rock,reed,pillar,stoneLamp,plantPic} from './maps.js?v=a2eab3b1';
+import {T,scene,G,box,cyl,mat,glow,lamp,block} from './core.js?v=0471258b';
+import {stand,tree,rock,reed,pillar,stoneLamp,plantPic} from './maps.js?v=0471258b';
 const TH={
  mount:{f:'g',p:'d',day:1.9,sky:0x7f9cb4,amb:[0xf0e8dc,.85],sun:1,far:'g',tr:[0,2],de:[['cairn',1.3],['candle',1.2]],rk:1},
  forest:{f:'g',p:'d',day:1.9,sky:0x24405a,amb:[0xbcd0e8,.8],sun:1,tr:[0,1],de:[['canola',.9],['camellia',1.6]],rk:1},
@@ -23,8 +23,20 @@ const TH={
  hall:{in:1,f:'y',p:'w',w:'w_beige',sky:0x120c10,amb:[0xd8c0a8,.75],de:[['screen',1.9],['vase',1.5],['lantern',1.5]],rk:0,pil:1},
  clinic:{in:1,f:'w',p:'w',w:'w_plaster',sky:0x0c1014,amb:[0xc8d0e0,.75],de:[['monstera',1.4],['lantern',1.4]],rk:0},
  vault:{in:1,f:'k',p:'k',w:'w_brick',sky:0x07090f,amb:[0x98a8c8,.72],de:[['crate',1],['lantern',1.4]],rk:0},
+ palnight:{f:'f',p:'s',sky:0x141c3a,amb:[0xa8b4ec,.84],moon:1,far:'g',tr:[0,2],de:[['stonelamp',1.9],['haetae',1.5],['palwall',1.9],['throneb',4.6]],rk:0,lit:1},
+ snownight:{f:'n',p:'j',sky:0x1a2444,amb:[0xb0c0f4,.84],moon:1,tr:[2,0],de:[['gaslamp',2.9],['palwall',1.9],['redlib',4.4],['newsstand',1.6]],rk:0,lit:1},
+ shanghai:{f:'j',p:'f',sky:0x241c34,amb:[0xd8b8d0,.84],moon:1,far:'j',tr:null,de:[['bankb',4.8],['shophouse',4.2],['gaslamp',2.9],['rickshaw',1.5],['shophouse',4.2]],rk:0,lit:1},
+ harbor:{f:'z',p:'j',sky:0x8a90a8,amb:[0xf4e0d4,.86],sun:1,far:'r',tr:null,de:[['warehouse',3.6],['goldcrate',1],['crane',3],['onggi',1.1],['gaslamp',2.8]],rk:0},
+ hill:{f:'g',p:'f',day:1.9,sky:0xd09a78,amb:[0xffe8d0,.88],sun:1,tr:[1,0],de:[['gravest',1.2],['canola',.9],['gravest',1.1]],rk:0},
+ lab:{in:1,f:'w',p:'w',w:'w_plaster',sky:0x0c1014,amb:[0xd0d4e0,.78],de:[['filecab',1.9],['monstera',1.4],['crate',1]],rk:0},
+ office:{in:1,f:'i',p:'i',w:'w_redbrick',sky:0x120c10,amb:[0xe0c8a8,.78],de:[['press',1.7],['filecab',1.9],['crate',1]],rk:0},
+ study:{in:1,f:'R',p:'i',w:'w_damask',sky:0x100c10,amb:[0xe0c8a8,.78],de:[['filecab',2],['vase',1.5],['gramo',1.6],['ilwol',2]],rk:0},
+ bankhall:{in:1,f:'m',p:'m',w:'w_bank',sky:0x0e0e14,amb:[0xd8d4d0,.8],de:[['filecab',1.9],['monstera',1.4],['gaslamp',2.5]],rk:0,pil:1},
+ tunnel:{in:1,f:'B',p:'B',w:'w_tunnel',sky:0x07070c,amb:[0xa8a0b8,.76],de:[['crate',1],['lantern',1.3]],rk:1},
+ throne:{in:1,f:'i',p:'i',w:'w_palace',sky:0x0c0e1c,amb:[0xb0b4e0,.8],de:[['incense',1.5],['lantern',1.5],['thronest',2]],rk:0,pil:1},
+ archive:{in:1,f:'R',p:'i',w:'w_drawers',sky:0x0c0810,amb:[0xe0c090,.78],de:[['filecab',2],['lantern',1.5]],rk:0},
  under:{in:1,f:'h',p:'h',w:'x_basalt',sky:0x0c0818,amb:[0xb8a8e8,.8],de:[['candle',1.4],['lotus',1.3]],rk:1}};
-const LC={cave:'#ffb070',ice:'#a0d8ff',tomb:'#ffd090',hall:'#ffd8a0',clinic:'#fff0d8',vault:'#a8c8ff',under:'#c8a0ff',night:'#ffd8a0',gloom:'#ffb060',spirit:'#ffd0f0',star:'#ffe6a0'};
+const LC={lab:'#fff0d8',office:'#ffd090',study:'#ffd090',bankhall:'#ffe8c0',tunnel:'#ffb870',throne:'#a8c0ff',archive:'#ffd078',palnight:'#ffd8a0',snownight:'#ffd090',shanghai:'#ffc080',cave:'#ffb070',ice:'#a0d8ff',tomb:'#ffd090',hall:'#ffd8a0',clinic:'#fff0d8',vault:'#a8c8ff',under:'#c8a0ff',night:'#ffd8a0',gloom:'#ffb060',spirit:'#ffd0f0',star:'#ffe6a0'};
 export function gen(id,theme,name,seed,n,o={}){const t=TH[theme];let s=seed*7919+13;const R=()=>{s=(s*1103515245+12345)&0x7fffffff;return s/0x7fffffff},RI=(a,b)=>a+Math.floor(R()*(b-a+1));
  // 길목은 3 x 4 칸의 큰 바둑판을 걸어 다니며 정한다
  let C=null;for(let k=0;k<400&&!C;k++){const c=[[RI(0,2),RI(0,3)]];while(c.length<n){const[x,y]=c[c.length-1],q=[[1,0],[-1,0],[0,1],[0,-1]].map(([u,v])=>[x+u,y+v]).filter(([u,v])=>u>=0&&v>=0&&u<3&&v<4&&!c.some(p=>p[0]===u&&p[1]===v));if(!q.length)break;c.push(q[RI(0,q.length-1)])}if(c.length===n)C=c}
@@ -41,7 +53,7 @@ export function gen(id,theme,name,seed,n,o={}){const t=TH[theme];let s=seed*7919
   for(const[p,x,y,hh]of M.props){if(p.startsWith('i:')){stand(p.slice(2),x+.5,hh||1,y+.5,.8)}else plantPic(p,x+.5,y+.6,hh||1.8);block(x,y)}
   if(!t.in){for(let x=1;x<w-1;x+=3)for(const y of[1,h-2])if(!isP(x,y)&&t.tr)tree(x,y,1.05+r()*.15,t.tr[r()*2|0]);for(let y=4;y<h-3;y+=3)for(const x of[1,w-2])if(!isP(x,y)&&t.tr)tree(x,y,1.05+r()*.15,t.tr[r()*2|0]);
    // 길목의 모서리마다 그 땅다운 소품을 세운다
-   A.forEach(([x,y],i)=>{for(const[u,v]of[[-3,-2],[3,-2],[-3,3],[3,3]]){const X=x+u,Y=y+v;if(X<2||Y<2||X>w-3||Y>h-3||q.b[Y*w+X]||q.g[Y*w+X]===t.p||r()<.25)continue;const d=t.de[(i+u+v+9)%t.de.length];plantPic(d[0]==='haybarn'?'granary':d[0]==='cairn'?'candle':d[0],X+.5,Y+.6,d[1]*1.1);block(X,Y)}if(o.mound||theme==='night')for(const[u,v]of[[5,-3],[-5,3]]){const X=x+u,Y=y+v;let ok=1;for(let b=-2;b<3;b++)for(let a=-2;a<3;a++){const k=(Y+b)*w+X+a;if(X+a<2||Y+b<2||X+a>w-3||Y+b>h-3||q.g[k]===t.p||q.b[k])ok=0}if(ok){const g=new T.Mesh(new T.SphereGeometry(2,18,9,0,6.3,0,1.57),mat('gmd',{t:'f_grass'}));g.material.color.setRGB(1.5,1.6,1.15);g.scale.y=.66;g.position.set(X+.5,0,Y+.5);scene.add(g);block(X-1,Y-1,3,3,1)}}});
+   A.forEach(([x,y],i)=>{for(const[u,v]of[[-3,-2],[3,-2],[-3,3],[3,3]]){const X=x+u,Y=y+v;if(X<2||Y<2||X>w-3||Y>h-3||q.b[Y*w+X]||q.g[Y*w+X]===t.p||r()<.25)continue;const d=t.de[(i*3+u+v+19)%t.de.length];plantPic(d[0]==='haybarn'?'granary':d[0]==='cairn'?'candle':d[0],X+.5,Y+.6,d[1]*1.1);block(X,Y)}if(o.mound||theme==='night')for(const[u,v]of[[5,-3],[-5,3]]){const X=x+u,Y=y+v;let ok=1;for(let b=-2;b<3;b++)for(let a=-2;a<3;a++){const k=(Y+b)*w+X+a;if(X+a<2||Y+b<2||X+a>w-3||Y+b>h-3||q.g[k]===t.p||q.b[k])ok=0}if(ok){const g=new T.Mesh(new T.SphereGeometry(2,18,9,0,6.3,0,1.57),mat('gmd',{t:'f_grass'}));g.material.color.setRGB(1.5,1.6,1.15);g.scale.y=.66;g.position.set(X+.5,0,Y+.5);scene.add(g);block(X-1,Y-1,3,3,1)}}});
    for(let k=0;k<w*h/11;k++){const x=2+r()*(w-4)|0,y=2+r()*(h-4)|0;if(q.b[y*w+x]||isP(x,y)||isP(x+1,y)||isP(x,y+1)||isP(x-1,y)||isP(x,y-1))continue;const c=r();if(c<.3&&t.tr)tree(x,y,.95+r()*.25,t.tr[r()*2|0]);else if(c<.5&&t.rk)rock(x,y,.4+r()*.5*t.rk);else if(c<.68){const d=t.de[r()*t.de.length|0];plantPic(d[0]==='haybarn'?'granary':d[0]==='cairn'?'candle':d[0],x+.5,y+.6,d[1]);block(x,y)}else if(t.f==='g'||t.f==='u')reed(x,y,.8+r()*.5)}}
   else A.forEach(([x,y],i)=>{const e=q.g;for(const[u,v]of[[-3,-3],[3,-3],[-3,2],[3,2]]){const X=x+u,Y=y+v;if(e[Y*w+X]!==t.f||q.b[Y*w+X]||r()<.3)continue;const near=rooms.some(([a,b,c,d,f],k)=>c===2||d===2?X>=a-0&&X<a+c&&Y>=b&&Y<b+d:false);if(near)continue;if(t.pil&&r()<.5)pillar(X,Y);else if(t.rk&&r()<.5)rock(X,Y,.5+r()*.3);else{const d=t.de[r()*t.de.length|0];plantPic(d[0]==='cairn'?'candle':d[0],X+.5,Y+.6,d[1]);block(X,Y)}}});
   A.forEach(([x,y],i)=>{if(t.in||t.lit)lamp(x+.5,2.3,y+.5,LC[theme]||'#ffe0b0',t.in?6:5,.75,{g:.7,soft:i>4})})}};

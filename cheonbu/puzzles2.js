@@ -1,7 +1,7 @@
 // 에피소드 2~9의 새 놀이. bot()은 검사용: 다음에 할 손짓을 알려 준다
-import {$} from './core.js?v=a2eab3b1';
-import {sfx} from './sound.js?v=a2eab3b1';
-import {open,canvas,at,hint,win} from './puzzles.js?v=a2eab3b1';
+import {$} from './core.js?v=0471258b';
+import {sfx} from './sound.js?v=0471258b';
+import {open,canvas,at,hint,win} from './puzzles.js?v=0471258b';
 const pic=n=>{const i=new Image();i.src='img/'+n+'.webp'+(window.VER||'');return i};
 const cover=(g,i,w,h,y=.4,d='#0b0d18a0')=>{if(i.width){const k=Math.max(w/i.width,h/i.height),W=i.width*k,H=i.height*k;g.drawImage(i,(w-W)/2,(h-H)*y,W,H)}else{g.fillStyle='#141830';g.fillRect(0,0,w,h)}g.fillStyle=d;g.fillRect(0,0,w,h)};
 const loop=(c,f)=>{let l=0;const r=t=>{if(!c.isConnected)return;f(Math.min(.05,(t-l)/1000||0),t/1000);l=t;requestAnimationFrame(r)};requestAnimationFrame(r)};
@@ -65,11 +65,11 @@ export async function scale(o){const W=o.w,quit=open(o.t,o.h,`<canvas id="pzc"><
  const B=[...document.querySelectorAll('.pk button')];B.forEach((b,i)=>b.onclick=()=>{if(done)return;S.has(i)?S.delete(i):S.add(i);b.classList.toggle('on',S.has(i));sfx('tick');$('pzn').textContent=sum()===o.goal?'저울이 멈췄다!':sum()>o.goal?'조금 무겁다':'조금 가볍다';if(sum()===o.goal){done=true;sfx('win');rs(win(1400))}});
  const ans=()=>{for(let b=1;b<1<<W.length;b++){let t=0;W.forEach((v,i)=>{if(b>>i&1)t+=v});if(t===o.goal)return b}};window.PZ={bot(){if(done)return{wait:200};const b=ans();for(let i=0;i<W.length;i++)if(!!(b>>i&1)!==S.has(i))return{sel:`.pk [data-i="${i}"]`};return{wait:200}}};return Promise.race([quit,ok])}
 /* 배 몰기: 떠내려오는 것을 피해 나아간다 */
-export async function boat(o){const quit=open(o.t,o.h,'<canvas id="pzc" class="tall"></canvas><p id="pzn" class="cnt"></p>');const[c,g]=canvas(340,400),im=pic(o.img),bt=pic(o.me||'n_boat'),N=o.len||16;let L=1,x=170,T=0,hp=3,K=[],nx=.8,got=0,sl=1,done=false,sh=0,rs;const ok=new Promise(r=>rs=r);hint(['왼쪽, 가운데, 오른쪽 가운데 갈 곳을 누른다.','부딪혀도 세 번까지는 괜찮다. 다시 하면 조금 느려진다.']);const msg=()=>$('pzn').textContent=done?'무사히 건넜다!':`지나온 물결 ${got} / ${N}, 남은 힘 ${hp}`;msg();
+export async function boat(o){const quit=open(o.t,o.h,'<canvas id="pzc" class="tall"></canvas><p id="pzn" class="cnt"></p>');const[c,g]=canvas(340,400),im=pic(o.img),bt=pic(o.me||'n_boat'),OB=(o.ob||[]).map(pic),N=o.len||16;let L=1,x=170,T=0,hp=3,K=[],nx=.8,got=0,sl=1,done=false,sh=0,rs;const ok=new Promise(r=>rs=r);hint(['왼쪽, 가운데, 오른쪽 가운데 갈 곳을 누른다.','부딪혀도 세 번까지는 괜찮다. 다시 하면 조금 느려진다.']);const msg=()=>$('pzn').textContent=done?(o.ok||'무사히 건넜다!'):`${o.u||'지나온 물결'} ${got} / ${N}, 남은 힘 ${hp}`;msg();
  const add=()=>{const k=Math.floor(Math.random()*3),two=Math.random()<.4,a=[k];if(two)a.push((k+1+(Math.random()*2|0))%3);K.push({y:-30,a})};
  c.onpointerdown=e=>{const[q]=at(c,e,340);L=Math.max(0,Math.min(2,q/113.4|0));sfx('tap')};
- loop(c,dt=>{if(!done){T+=dt;nx-=dt;if(nx<=0&&got+K.length<N){add();nx=1.15*sl}}x+=(L*113.4+57-x)*Math.min(1,dt*9);sh=Math.max(0,sh-dt*2);cover(g,im,340,400,.5,'#0b1d30c8');g.strokeStyle='#ffffff18';g.lineWidth=2;for(let i=0;i<9;i++){const y=(i*52+T*130)%440-20;g.beginPath();g.moveTo(20,y);g.quadraticCurveTo(170,y+16,320,y);g.stroke()}
-  for(const k of K){if(!done)k.y+=dt*190/sl;for(const l of k.a){const X=l*113.4+57;g.fillStyle=o.col||'#5a6070';g.strokeStyle='#20242c';g.lineWidth=3;g.beginPath();for(let i=0;i<8;i++){const r=27+(i*37%9);g[i?'lineTo':'moveTo'](X+Math.cos(i*.785)*r,k.y+Math.sin(i*.785)*r*.8)}g.closePath();g.fill();g.stroke()}if(!k.h&&k.y>300&&k.y<352&&k.a.some(l=>Math.abs(l*113.4+57-x)<52)){k.h=1;hp--;sh=1;sfx('no');msg();if(!hp){hp=3;got=0;K=[];sl*=1.2;nx=1;$('pzn').textContent='다시 한번. 이번에는 조금 느리게.';break}}}
+ loop(c,dt=>{if(!done){T+=dt;nx-=dt;if(nx<=0&&got+K.length<N){add();nx=1.15*sl}}x+=(L*113.4+57-x)*Math.min(1,dt*9);sh=Math.max(0,sh-dt*2);cover(g,im,340,400,.5,o.bg||'#0b1d30c8');g.strokeStyle='#ffffff18';g.lineWidth=2;for(let i=0;i<9;i++){const y=(i*52+T*130)%440-20;g.beginPath();g.moveTo(20,y);g.quadraticCurveTo(170,y+16,320,y);g.stroke()}
+  for(const k of K){if(!done)k.y+=dt*190/sl;for(const l of k.a){const X=l*113.4+57,q=OB[l%OB.length];if(q&&q.width){const H=66*q.height/q.width;g.drawImage(q,X-33,k.y-H/2,66,H);continue}g.fillStyle=o.col||'#5a6070';g.strokeStyle='#20242c';g.lineWidth=3;g.beginPath();for(let i=0;i<8;i++){const r=27+(i*37%9);g[i?'lineTo':'moveTo'](X+Math.cos(i*.785)*r,k.y+Math.sin(i*.785)*r*.8)}g.closePath();g.fill();g.stroke()}if(!k.h&&k.y>300&&k.y<352&&k.a.some(l=>Math.abs(l*113.4+57-x)<52)){k.h=1;hp--;sh=1;sfx('no');msg();if(!hp){hp=3;got=0;K=[];sl*=1.2;nx=1;$('pzn').textContent='다시 한번. 이번에는 조금 느리게.';break}}}
   const n=K.length;K=K.filter(k=>k.y<430);if(n!==K.length){got+=n-K.length;sfx('star',1+got%7);msg();if(got>=N&&!done){done=true;sfx('win');msg();rs(win(1500))}}
   if(bt.width){const W=88;g.globalAlpha=sh?.6+.4*Math.sin(T*40):1;g.drawImage(bt,x-W/2,290,W,W*bt.height/bt.width);g.globalAlpha=1}});
  window.PZ={bot(){if(done)return{wait:200};const k=K.find(k=>k.y<352&&k.y>40);if(!k)return{wait:60};const s=[0,1,2].filter(l=>!k.a.includes(l)).sort((a,b)=>Math.abs(a-L)-Math.abs(b-L))[0];return s===L?{wait:50}:{tap:[s*113.4+57,200],fast:1}}};return Promise.race([quit,ok])}

@@ -25,3 +25,6 @@ if os.path.exists('cheonbu/index.html'):
     for f in F:
         if re.match(r'^cheonbu/[a-z]+\d?\.js$',f):t=open(f).read();open(f,'w').write(re.sub(r"(from|import) '(\./(?!lib)[a-z]+\d?\.js)(?:\?v=\w+)?'",lambda m:f"{m[1]} '{m[2]}?v={v}'",t))
     p='cheonbu/index.html';t=open(p).read();t=re.sub(r'(src|href)="(game\.js|style\.css|voice/list\.js)(?:\?v=\w+)?"',lambda m:f'{m[1]}="{m[2]}?v={v}"',t);t=re.sub(r"<script>window\.VER='[^']*'</script>",'',t).replace('<script src="voice/list.js',f"<script>window.VER='?v={v}'</script><script src=\"voice/list.js",1);open(p,'w').write(t);print(p,'판',v,len(F),'파일')
+    # 황제의 서고는 천부인 폴더를 밑동으로 삼는 쪽이라 같은 판 번호를 쓴다
+    p='seogo/index.html'
+    if os.path.exists(p):t=open(p).read();t=re.sub(r'(game\.js|style\.css|voice/list\.js)(?:\?v=\w+)?"',rf'\1?v={v}"',t);t=re.sub(r"VER='[^']*'",f"VER='?v={v}'",t);open(p,'w').write(t);print(p,'판',v)

@@ -105,7 +105,6 @@ python3 tools/pack.py merge
 - 저장에 `ch`가 장 번호다. 없으면 1장. 열린 장은 `cheonbu-max`.
 - 플레이어는 반드시 다음에 갈 곳을 알아야 한다: 할 일 단추를 누르면 걸어가고(`guide`, `target`), 바닥에 길이 보이고, 수수께끼는 눈대중으로 맞으면 풀린다.
 - `dress.js`는 무대 소품과 깃발에 따라 바뀌는 것(돌문, 빠지는 물, 빛기둥). `relics.js`는 유물 도감 48점(알려진 실제 역사로 썼고, 2027년 1월에 단서와 도감 전체를 백과사전, 유네스코, 기사로 대조했다. 학설이 갈리는 것은 갈린다고 적는다). 말하는 사람이 무대에 없으면 `cast`가 걸어 들어오게 한다. 표정은 `chapters.js`의 `EMO`.
-- 두 번째 편(미스터리 아홉 편) 구상은 `cheonbu/SEASON2.md`. 사용자가 시작하라고 하기 전에는 만들지 않는다.
 - 도감은 `cheonbu-relic`, 소리 설정은 `cheonbu-sound`에 저장. 다음 에피소드 구상은 `cheonbu/EPISODES.md`.
 - 소품을 놓은 뒤에는 `node cheonbu/test/reach.js`로 모든 것이 걸어갈 수 있는 곳인지 본다.
 - 에피소드 2~9의 처음 만든 장은 7~22장이다. `episodes.js`(장, 단서, `EPS` 묶음), `lines.js`(대본, 첫 글자가 말하는 사람이고 숫자는 표정), `maps3.js`(무대), `puzzles2.js`(활쏘기, 노래, 춤, 고르기, 베 짜기, 기억의 길). 에피소드의 첫 장은 처음부터 열려 있다.
@@ -122,3 +121,12 @@ python3 tools/pack.py merge
 - 새 놀이에는 검사용 `bot()`이 있어야 `hand.js`가 할 수 있다.
 - **진행이 되는지는 손으로 하는 검사로 본다: `node cheonbu/test/hand.js 장번호`** (0은 1장 처음부터). 순간 이동이나 코드로 푸는 검사는 진짜 막힘을 놓친다.
 - 검사: `node cheonbu/test/play.js`(처음부터 끝까지), `touch.js`(터치, 숨기 난이도), `shot.js`(화면). 서버 8123번.
+
+## 「황제의 서고」 (`seogo/`)
+- 천부인의 두 주인공이 사라진 보물과 기록을 쫓는 새 게임. 아홉 편, 편마다 여섯 장. 지금은 1편 「황제의 예금」만 있다. 구상과 지킬 것은 `cheonbu/SEASON2.md`.
+- 주소는 `/seogo/`, 저장 칸은 `seogo-save`, `seogo-done`. 폴더에는 `index.html`, 아이콘, 매니페스트만 있다. 쪽이 `<base href="../cheonbu/">`로 천부인의 엔진과 그림, 녹음을 함께 쓰고 `window.BOOK='seogo'`로 갈래를 탄다 (`game.js`의 `B2`). **엔진을 고치면 두 게임을 모두 검사한다.**
+- 대본은 `cheonbu/seogo.js`. 장 번호는 편 x 100 + 장(101~106). 새 편을 만들면 `EPS2`에 더하고 `SOON`에서 뺀다. 쓰는 법은 `more.js`와 같고, 편 끝에 `Q('truth',{a 기록, c 모르는 것, b 상상})`을 꼭 둔다.
+- 새 놀이는 `puzzles3.js`: lens(감식등), judge(증거 저울), cipher(암호 원판), wire(전신), truth. 배 몰기 `boat`는 `me`, `ob`, `u`, `ok`로 인력거나 탈출로 바꿔 쓴다.
+- 과거 무대(`old:1`)에서는 도진 대신 칠호(서단영)가 함께 걷는다. 칠호 목소리 견본은 `cheonbu/art-src/ref_seven.mp3`. 견본 주소는 github.io여야 한다 (raw 주소는 받지 않는다).
+- 지킬 것: 실제 인물(고종, 헐버트)의 말은 지어낸 것임을 truth에 밝힌다. 실제 무덤은 보물 자리로 쓰지 않는다. 학설이 갈리면 결론을 단정하지 않는다.
+- 검사: `BOOK=seogo node cheonbu/test/more.js`, `BOOK=seogo node cheonbu/test/hand.js 101`.
